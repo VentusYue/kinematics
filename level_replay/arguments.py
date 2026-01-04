@@ -131,6 +131,12 @@ parser.add_argument(
 )
 parser.add_argument("--disable_checkpoint", action="store_true", help="Disable saving checkpoint.")
 parser.add_argument(
+    "--num_checkpoints_to_keep",
+    type=int,
+    default=5,
+    help="Number of recent checkpoints to keep (in addition to the best model).",
+)
+parser.add_argument(
     "--save_model",
     type=lambda x: bool(strtobool(x)),
     default=True,
@@ -146,7 +152,7 @@ parser.add_argument(
     "--wandb_project",
     type=str,
     default="off-policy-procgen",
-    choices=["off-policy-procgen", "thesis-experiments"],
+    help="Weights & Biases project name (any string).",
 )
 parser.add_argument(
     "--wandb_tags",
