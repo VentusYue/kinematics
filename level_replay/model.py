@@ -19,6 +19,7 @@ import torch.nn.functional as F
 from level_replay.distributions import Categorical
 from level_replay.utils import init
 from level_replay.envs import PROCGEN_ENVS
+from level_replay.mamba_core import MambaStack, MambaConfig
 
 
 def init_(m):
@@ -300,22 +301,66 @@ class SimplePolicy(nn.Module):
 
 class NNBase(nn.Module):
     """
-    Actor-Critic network (base class)
+    Actor-Critic network base with a pluggable recurrent core:
+      - GRU (legacy)
+      - Mamba-style selective SSM (new)
     """
 
-    def __init__(self, recurrent, recurrent_input_size, hidden_size):
+    def __init__(
+        self,
+        recurrent: bool,
+        recurrent_input_size: int,
+        hidden_size: int,
+        recurrent_type: str = "gru",
+        # Mamba hyperparams (used only if recurrent_type == "mamba")
+        mamba_d_state: int = 4,
+        mamba_d_conv: int = 4,
+        mamba_n_layers: int = 1,
+        mamba_dt_min: float = 1e-3,
+        mamba_dt_max: float = 1e-1,
+    ):
         super(NNBase, self).__init__()
 
         self._hidden_size = hidden_size
         self._recurrent = recurrent
+        self._recurrent_type = str(recurrent_type).lower()
+        self._recurrent_input_size = int(recurrent_input_size)
+
+        # default for non-recurrent (keeps RolloutStorage interface consistent)
+        self._recurrent_hidden_state_size = 1
 
         if recurrent:
-            self.gru = nn.GRU(recurrent_input_size, hidden_size)
-            for name, param in self.gru.named_parameters():
-                if "bias" in name:
-                    nn.init.constant_(param, 0)
-                elif "weight" in name:
-                    nn.init.orthogonal_(param)
+            if self._recurrent_type == "gru":
+                self.gru = nn.GRU(recurrent_input_size, hidden_size)
+                for name, param in self.gru.named_parameters():
+                    if "bias" in name:
+                        nn.init.constant_(param, 0)
+                    elif "weight" in name:
+                        nn.init.orthogonal_(param)
+                self._recurrent_hidden_state_size = hidden_size
+
+            elif self._recurrent_type == "mamba":
+                # If the input size differs (e.g. MLPBase), project into d_model.
+                self.mamba_in_proj = None
+                if int(recurrent_input_size) != int(hidden_size):
+                    self.mamba_in_proj = nn.Linear(int(recurrent_input_size), int(hidden_size))
+                    nn.init.orthogonal_(self.mamba_in_proj.weight)
+                    if self.mamba_in_proj.bias is not None:
+                        nn.init.constant_(self.mamba_in_proj.bias, 0)
+
+                cfg = MambaConfig(
+                    d_model=int(hidden_size),
+                    d_state=int(mamba_d_state),
+                    d_conv=int(mamba_d_conv),
+                    n_layers=int(mamba_n_layers),
+                    dt_min=float(mamba_dt_min),
+                    dt_max=float(mamba_dt_max),
+                )
+                self.mamba = MambaStack(cfg)
+                self._recurrent_hidden_state_size = self.mamba.state_size
+
+            else:
+                raise ValueError(f"Unknown recurrent_type={self._recurrent_type!r}. Use 'gru' or 'mamba'.")
 
     @property
     def is_recurrent(self):
@@ -324,13 +369,14 @@ class NNBase(nn.Module):
     @property
     def recurrent_hidden_state_size(self):
         if self._recurrent:
-            return self._hidden_size
+            return self._recurrent_hidden_state_size
         return 1
 
     @property
     def output_size(self):
         return self._hidden_size
 
+    # ---- GRU path (unchanged) ----
     def _forward_gru(self, x, hxs, masks):
         if x.size(0) == hxs.size(0):
             x, hxs = self.gru(x.unsqueeze(0), (hxs * masks).unsqueeze(0))
@@ -382,14 +428,78 @@ class NNBase(nn.Module):
 
         return x, hxs
 
+    # ---- Mamba path (new) ----
+    def _forward_mamba(self, x, hxs, masks):
+        """
+        Same contract as _forward_gru:
+          - x: (N, Din) or (T*N, Din)
+          - hxs: (N, Hstate)
+          - masks: (N, 1) or (T*N, 1) (broadcastable)
+        """
+        # Optional projection into d_model if needed.
+        if getattr(self, "mamba_in_proj", None) is not None and x.size(-1) != self._hidden_size:
+            x = self.mamba_in_proj(x)
+
+        # single-step: batch == num_envs
+        if x.size(0) == hxs.size(0):
+            hxs = hxs * masks  # reset where masks==0
+            x, hxs = self.mamba.step(x, hxs)
+            return x, hxs
+
+        # sequence: x is (T*N, D)
+        N = hxs.size(0)
+        T = int(x.size(0) / N)
+
+        x = x.view(T, N, x.size(1))
+        masks = masks.view(T, N, 1)
+
+        outputs = []
+        for t in range(T):
+            hxs = hxs * masks[t]  # reset at start of step t
+            xt, hxs = self.mamba.step(x[t], hxs)
+            outputs.append(xt)
+
+        x_out = torch.stack(outputs, dim=0).view(T * N, -1)
+        return x_out, hxs
+
+    def _forward_recurrent(self, x, hxs, masks):
+        if not self._recurrent:
+            return x, hxs
+        if self._recurrent_type == "gru":
+            return self._forward_gru(x, hxs, masks)
+        if self._recurrent_type == "mamba":
+            return self._forward_mamba(x, hxs, masks)
+        raise RuntimeError(f"Invalid recurrent_type={self._recurrent_type!r}")
+
 
 class MLPBase(NNBase):
     """
     Multi-Layer Perceptron
     """
 
-    def __init__(self, num_inputs, recurrent=False, hidden_size=64):
-        super(MLPBase, self).__init__(recurrent, num_inputs, hidden_size)
+    def __init__(
+        self,
+        num_inputs,
+        recurrent=False,
+        hidden_size=64,
+        recurrent_type="gru",
+        mamba_d_state=4,
+        mamba_d_conv=4,
+        mamba_n_layers=1,
+        mamba_dt_min=1e-3,
+        mamba_dt_max=1e-1,
+    ):
+        super(MLPBase, self).__init__(
+            recurrent,
+            num_inputs,
+            hidden_size,
+            recurrent_type=recurrent_type,
+            mamba_d_state=mamba_d_state,
+            mamba_d_conv=mamba_d_conv,
+            mamba_n_layers=mamba_n_layers,
+            mamba_dt_min=mamba_dt_min,
+            mamba_dt_max=mamba_dt_max,
+        )
 
         if recurrent:
             num_inputs = hidden_size
@@ -416,7 +526,7 @@ class MLPBase(NNBase):
         x = inputs
 
         if self.is_recurrent:
-            x, rnn_hxs = self._forward_gru(x, rnn_hxs, masks)
+            x, rnn_hxs = self._forward_recurrent(x, rnn_hxs, masks)
 
         hidden_critic = self.critic(x)
         hidden_actor = self.actor(x)
@@ -458,10 +568,32 @@ class ResNetBase(NNBase):
     Residual Network
     """
 
-    def __init__(self, num_inputs, recurrent=False, hidden_size=256, channels=(16, 32, 32)):
+    def __init__(
+        self,
+        num_inputs,
+        recurrent=False,
+        hidden_size=256,
+        channels=(16, 32, 32),
+        recurrent_type="gru",
+        mamba_d_state=4,
+        mamba_d_conv=4,
+        mamba_n_layers=1,
+        mamba_dt_min=1e-3,
+        mamba_dt_max=1e-1,
+    ):
         # When recurrent, the GRU operates on the post-conv, post-FC feature
         # embedding of size `hidden_size`, not on raw input channels.
-        super(ResNetBase, self).__init__(recurrent, hidden_size, hidden_size)
+        super(ResNetBase, self).__init__(
+            recurrent,
+            hidden_size,
+            hidden_size,
+            recurrent_type=recurrent_type,
+            mamba_d_state=mamba_d_state,
+            mamba_d_conv=mamba_d_conv,
+            mamba_n_layers=mamba_n_layers,
+            mamba_dt_min=mamba_dt_min,
+            mamba_dt_max=mamba_dt_max,
+        )
 
         self.layer1 = self._make_layer(num_inputs, channels[0])
         self.layer2 = self._make_layer(channels[0], channels[1])
@@ -499,7 +631,7 @@ class ResNetBase(NNBase):
         x = self.relu(self.fc(x))
 
         if self.is_recurrent:
-            x, rnn_hxs = self._forward_gru(x, rnn_hxs, masks)
+            x, rnn_hxs = self._forward_recurrent(x, rnn_hxs, masks)
 
         return self.critic_linear(x), x, rnn_hxs
 
@@ -509,10 +641,31 @@ class SmallNetBase(NNBase):
     Small convolutional network used for Procgen.
     """
 
-    def __init__(self, num_inputs, recurrent=False, hidden_size=256):
+    def __init__(
+        self,
+        num_inputs,
+        recurrent=False,
+        hidden_size=256,
+        recurrent_type="gru",
+        mamba_d_state=4,
+        mamba_d_conv=4,
+        mamba_n_layers=1,
+        mamba_dt_min=1e-3,
+        mamba_dt_max=1e-1,
+    ):
         # When recurrent, the GRU operates on the post-conv, post-FC feature
         # embedding of size `hidden_size`, not on raw input channels.
-        super(SmallNetBase, self).__init__(recurrent, hidden_size, hidden_size)
+        super(SmallNetBase, self).__init__(
+            recurrent,
+            hidden_size,
+            hidden_size,
+            recurrent_type=recurrent_type,
+            mamba_d_state=mamba_d_state,
+            mamba_d_conv=mamba_d_conv,
+            mamba_n_layers=mamba_n_layers,
+            mamba_dt_min=mamba_dt_min,
+            mamba_dt_max=mamba_dt_max,
+        )
 
         # Use `num_inputs` for the first conv in-channel to support arbitrary
         # numbers of input channels (e.g. 3 for RGB).
@@ -538,7 +691,7 @@ class SmallNetBase(NNBase):
         x = self.relu(self.fc(x))
 
         if self.is_recurrent:
-            x, rnn_hxs = self._forward_gru(x, rnn_hxs, masks)
+            x, rnn_hxs = self._forward_recurrent(x, rnn_hxs, masks)
 
         return self.critic_linear(x), x, rnn_hxs
 

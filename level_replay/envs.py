@@ -4,44 +4,49 @@
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
 
+from __future__ import annotations
+
 import os
-import sys
-import warnings
-import contextlib
-import io
 from functools import partial
 from typing import Callable, List, Tuple, Union
 
-# -----------------------------------------------------------------------------
-# Silence extremely noisy Gym/Gym-Minigrid startup warnings (esp. with NumPy 2.0)
-#
-# Why this lives here:
-# `SubprocVecEnv` worker processes import this module, so any `import gym` prints
-# (or warnings rendered to stderr) will spam logs N times per batch.
-#
-# We only suppress stderr during `import gym`; if the import fails, we replay the
-# captured stderr so the real error is still visible.
-# -----------------------------------------------------------------------------
-os.environ.setdefault("PYTHONWARNINGS", "ignore")
-os.environ.setdefault("GYM_LOGGER_LEVEL", "error")
-os.environ.setdefault("GYM_DISABLE_WARNINGS", "1")  # best-effort (Gym may ignore)
-
-warnings.filterwarnings("ignore", category=DeprecationWarning)
-warnings.filterwarnings("ignore", category=UserWarning)
-warnings.filterwarnings("ignore", message=".*gym_minigrid.*")
-warnings.filterwarnings("ignore", message=".*minigrid.*")
-warnings.filterwarnings("ignore", message=".*Gym has been unmaintained.*")
-
-_gym_import_stderr = io.StringIO()
-try:
-    with contextlib.redirect_stderr(_gym_import_stderr):
-        import gym
-except Exception:
-    sys.stderr.write(_gym_import_stderr.getvalue())
-    raise
+import gym
 import numpy as np
 import torch
-import wandb
+try:
+    import wandb  # type: ignore
+except ModuleNotFoundError:  # pragma: no cover
+    # Make WandB an optional dependency for analysis/collection environments.
+    # Training scripts expect wandb to be installed; this only prevents import-time
+    # failures when users are running analysis utilities without wandb.
+    class _WandbStub:
+        class Video:  # minimal placeholder used by VideoWrapper / VecVideoWrapper
+            def __init__(self, *args, **kwargs):
+                pass
+
+        @staticmethod
+        def log(*args, **kwargs):
+            return None
+
+    wandb = _WandbStub()  # type: ignore
+
+# ---- NumPy 2.0 compatibility shim -----------------------------------------
+# `baselines` (OpenAI baselines) still uses deprecated NumPy aliases like
+# `np.bool`, which were removed in NumPy 2.0. Provide safe aliases so imports
+# do not crash.
+#
+# Avoid `hasattr(np, "bool")` here: on NumPy 1.24+ it can emit a noisy warning
+# via NumPy's module-level `__getattr__`. Checking `np.__dict__` is quiet.
+_np_dict = np.__dict__
+if "bool" not in _np_dict:
+    np.bool = bool  # type: ignore[attr-defined]
+if "int" not in _np_dict:
+    np.int = int  # type: ignore[attr-defined]
+if "float" not in _np_dict:
+    np.float = float  # type: ignore[attr-defined]
+if "object" not in _np_dict:
+    np.object = object  # type: ignore[attr-defined]
+
 from baselines.common.vec_env import SubprocVecEnv, VecEnvWrapper, VecExtractDictObs, VecMonitor, VecNormalize
 # from custom_envs import ObstructedMazeGamut  # noqa: F401
 from gym.spaces.box import Box
@@ -479,6 +484,7 @@ class VecPyTorchProcgen(VecEnvWrapper):
         meta_rl=False,
         meta_train_seeds=None,
         meta_trials_per_task=1,
+        meta_seed_mode: str = "random",
     ):
         """
         Environment wrapper that returns tensors (for obs and reward)
@@ -495,8 +501,12 @@ class VecPyTorchProcgen(VecEnvWrapper):
             import numpy as np
             assert meta_train_seeds is not None, "meta_rl=True requires meta_train_seeds"
             self.meta_train_seeds = np.array(meta_train_seeds, dtype=np.int64)
+            self.meta_seed_mode = str(meta_seed_mode)
+            self._meta_seed_cursor = 0
         else:
             self.meta_train_seeds = None
+            self.meta_seed_mode = "random"
+            self._meta_seed_cursor = 0
 
         if self.meta_rl:
             n_envs = self.venv.num_envs
@@ -518,6 +528,11 @@ class VecPyTorchProcgen(VecEnvWrapper):
 
     def _sample_meta_seed(self) -> int:
         assert self.meta_train_seeds is not None
+        if self.meta_seed_mode == "sequential":
+            seed = int(self.meta_train_seeds[self._meta_seed_cursor % len(self.meta_train_seeds)])
+            self._meta_seed_cursor += 1
+            return seed
+
         idx = np.random.randint(0, len(self.meta_train_seeds))
         return int(self.meta_train_seeds[idx])
 
@@ -526,7 +541,14 @@ class VecPyTorchProcgen(VecEnvWrapper):
         rvenv = self.venv
         while hasattr(rvenv, "venv"):
             rvenv = rvenv.venv
+        # Unwrap ToBaselinesVecEnv to get ProcgenGym3Env
+        if hasattr(rvenv, "env"):
+            return rvenv.env
         return rvenv
+
+    def _try_seed(self, seed, e):
+        if hasattr(self.venv, "seed"):
+            self.venv.seed(seed, e)
 
     def reset(self):
         if self.level_sampler:
@@ -534,17 +556,18 @@ class VecPyTorchProcgen(VecEnvWrapper):
             for e in range(self.venv.num_envs):
                 seed = self.level_sampler.sample("sequential")
                 seeds[e] = seed
-                self.venv.seed(seed, e)
+                self._try_seed(seed, e)
             self.seeds = seeds
         elif self.meta_rl:
             n_envs = self.venv.num_envs
+            self._meta_seed_cursor = 0
             seeds = torch.zeros(n_envs, dtype=torch.int)
             for e in range(n_envs):
                 seed = self._sample_meta_seed()
                 self.current_task_seeds[e] = seed
                 self.current_trial_ids[e] = 0
                 self.trials_remaining[e] = self.meta_trials_per_task
-                self.venv.seed(seed, e)
+                self._try_seed(seed, e)
                 seeds[e] = seed
             self.seeds = seeds
 
@@ -576,17 +599,22 @@ class VecPyTorchProcgen(VecEnvWrapper):
             # reset environment here
             for e in done.nonzero()[0]:
                 seed = self.level_sampler.sample()
-                self.venv.seed(seed, e)  # seed resets the corresponding level
+                self._try_seed(seed, e)  # seed resets the corresponding level
                 self.seeds[e] = seed
 
             # NB: This reset call propagates upwards through all VecEnvWrappers
-            obs = self.raw_venv.observe()[
-                "rgb"
-            ]  # Note reset does not reset game instances, but only returns latest observations
+            _, obs_dict, _ = self.raw_venv.observe()
+            obs = obs_dict["rgb"]
+            # Note reset does not reset game instances, but only returns latest observations
         elif self.meta_rl:
             done_indices = done.nonzero()[0]
 
             for e in range(self.venv.num_envs):
+                if "level_seed" in infos[e]:
+                    # Trust the env's actual seed over our internal cursor
+                    self.current_task_seeds[e] = infos[e]["level_seed"]
+                    self.seeds[e] = infos[e]["level_seed"]
+
                 infos[e]["level_seed"] = int(self.current_task_seeds[e])
                 infos[e]["trial_id"] = int(self.current_trial_ids[e])
                 infos[e]["task_switch"] = False
@@ -604,11 +632,12 @@ class VecPyTorchProcgen(VecEnvWrapper):
                     self.trials_remaining[e] = self.meta_trials_per_task
                     infos[e]["task_switch"] = True
 
-                self.venv.seed(seed, e)
+                self._try_seed(seed, e)
                 self.seeds[e] = seed
 
             if len(done_indices) > 0:
-                obs = self.raw_venv.observe()["rgb"]
+                _, obs_dict, _ = self.raw_venv.observe()
+                obs = obs_dict["rgb"]
 
         if obs.shape[1] != 3:
             obs = obs.transpose(0, 3, 1, 2)
@@ -761,6 +790,7 @@ def make_lr_venv(num_envs, env_name, seeds, device, **kwargs):
     meta_train_seeds = kwargs.get("meta_train_seeds", None)
     meta_trials_per_task = kwargs.get("meta_trials_per_task", 1)
     meta_attach_task_id = kwargs.get("meta_attach_task_id", False)
+    meta_seed_mode = kwargs.get("meta_seed_mode", "random")
 
     if env_name in PROCGEN_ENVS:
         num_levels = kwargs.get("num_levels", 1)
@@ -819,6 +849,7 @@ def make_lr_venv(num_envs, env_name, seeds, device, **kwargs):
             meta_rl=meta_rl,
             meta_train_seeds=meta_train_seeds,
             meta_trials_per_task=meta_trials_per_task,
+            meta_seed_mode=meta_seed_mode,
         )
 
     elif env_name.startswith("MiniGrid"):

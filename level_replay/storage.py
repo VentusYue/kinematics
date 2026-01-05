@@ -47,6 +47,13 @@ class RolloutStorage(object):
         self.level_seeds = torch.zeros(num_steps, num_processes, 1, dtype=torch.int)
         self.episode_dones = torch.zeros(num_steps, num_processes, 1)
         self.trial_ids = torch.zeros(num_steps, num_processes, 1, dtype=torch.int)
+        # Tracks whether callers are actually providing `episode_dones` on insert().
+        # In meta-RL we want:
+        #   - `self.masks`: RNN reset mask (e.g. task_switch)
+        #   - `episode_dones`: GAE/return truncation mask (done)
+        # For non-meta training, `episode_dones` is never inserted and we should
+        # keep using `self.masks` for both.
+        self._has_episode_dones = False
 
         self.num_steps = num_steps
         self.step = 0
@@ -99,6 +106,7 @@ class RolloutStorage(object):
             self.level_seeds[self.step].copy_(level_seeds)
         if episode_dones is not None:
             self.episode_dones[self.step].copy_(episode_dones)
+            self._has_episode_dones = True
         if trial_ids is not None:
             self.trial_ids[self.step].copy_(trial_ids)
 
@@ -112,14 +120,30 @@ class RolloutStorage(object):
 
     def compute_returns(self, next_value, gamma, gae_lambda):
         self.value_preds[-1] = next_value
+        # Default behaviour (Kostrikov PPO): use `masks` to decide whether to
+        # bootstrap / continue GAE across time steps.
+        #
+        # Meta-RL nuance: our `masks` may intentionally *not* drop to 0 on
+        # per-trial episode boundaries (to preserve RNN memory across trials).
+        # In that case we should use per-step `episode_dones` to truncate GAE.
+        if getattr(self, "_has_episode_dones", False):
+            # episode_dones is [T, N, 1] aligned with transitions at `step`
+            # masks is [T+1, N, 1] aligned with states at `step+1`
+            gae_masks = self.masks.clone()
+            # Truncate on either:
+            # - per-trial episode boundary (`episode_dones`)
+            # - task boundary / RNN reset boundary (`masks` can encode task_switch)
+            gae_masks[1:] = (1.0 - self.episode_dones) * self.masks[1:]
+        else:
+            gae_masks = self.masks
         gae = 0
         for step in reversed(range(self.rewards.size(0))):
             delta = (
                 self.rewards[step]
-                + gamma * self.value_preds[step + 1] * self.masks[step + 1]
+                + gamma * self.value_preds[step + 1] * gae_masks[step + 1]
                 - self.value_preds[step]
             )
-            gae = delta + gamma * gae_lambda * self.masks[step + 1] * gae
+            gae = delta + gamma * gae_lambda * gae_masks[step + 1] * gae
             self.returns[step] = gae + self.value_preds[step]
 
     def feed_forward_generator(self, advantages, num_mini_batch=None, mini_batch_size=None):
@@ -251,6 +275,7 @@ class SimpleRolloutStorage(object):
         self.level_seeds = torch.zeros(num_steps, num_processes, 1, dtype=torch.int)
         self.episode_dones = torch.zeros(num_steps, num_processes, 1)
         self.trial_ids = torch.zeros(num_steps, num_processes, 1, dtype=torch.int)
+        self._has_episode_dones = False
 
         self.num_steps = num_steps
         self.step = 0
@@ -268,6 +293,8 @@ class SimpleRolloutStorage(object):
         self.masks = self.masks.to(device)
         self.bad_masks = self.bad_masks.to(device)
         self.level_seeds = self.level_seeds.to(device)
+        self.episode_dones = self.episode_dones.to(device)
+        self.trial_ids = self.trial_ids.to(device)
 
     def insert(
         self,
@@ -304,14 +331,19 @@ class SimpleRolloutStorage(object):
 
     def compute_returns(self, next_value, gamma, gae_lambda):
         self.value_preds[-1] = next_value
+        if getattr(self, "_has_episode_dones", False):
+            gae_masks = self.masks.clone()
+            gae_masks[1:] = (1.0 - self.episode_dones) * self.masks[1:]
+        else:
+            gae_masks = self.masks
         gae = 0
         for step in reversed(range(self.rewards.size(0))):
             delta = (
                 self.rewards[step]
-                + gamma * self.value_preds[step + 1] * self.masks[step + 1]
+                + gamma * self.value_preds[step + 1] * gae_masks[step + 1]
                 - self.value_preds[step]
             )
-            gae = delta + gamma * gae_lambda * self.masks[step + 1] * gae
+            gae = delta + gamma * gae_lambda * gae_masks[step + 1] * gae
             self.returns[step] = gae + self.value_preds[step]
 
     def feed_forward_generator(self, advantages, num_mini_batch=None, mini_batch_size=None):

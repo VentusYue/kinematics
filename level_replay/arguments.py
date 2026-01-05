@@ -131,6 +131,12 @@ parser.add_argument(
 )
 parser.add_argument("--disable_checkpoint", action="store_true", help="Disable saving checkpoint.")
 parser.add_argument(
+    "--num_checkpoints_to_keep",
+    type=int,
+    default=5,
+    help="Number of recent checkpoints to keep (in addition to the best model).",
+)
+parser.add_argument(
     "--save_model",
     type=lambda x: bool(strtobool(x)),
     default=True,
@@ -146,7 +152,7 @@ parser.add_argument(
     "--wandb_project",
     type=str,
     default="off-policy-procgen",
-    choices=["off-policy-procgen", "thesis-experiments"],
+    help="Weights & Biases project name (any string).",
 )
 parser.add_argument(
     "--wandb_tags",
@@ -239,6 +245,22 @@ parser.add_argument(
     default="rnn_traces",
     help="Directory to store RNN trace `.npz` files when `log_rnn_traces` is enabled",
 )
+
+# ---- recurrent core selection ----
+parser.add_argument(
+    "--recurrent_type",
+    type=str,
+    default="gru",
+    choices=["gru", "mamba"],
+    help="Recurrent core type for PPO recurrent policy.",
+)
+
+# ---- mamba hyperparams (only used when --recurrent_type=mamba) ----
+parser.add_argument("--mamba_d_state", type=int, default=4, help="SSM state size per channel.")
+parser.add_argument("--mamba_d_conv", type=int, default=4, help="Depthwise conv kernel size.")
+parser.add_argument("--mamba_n_layers", type=int, default=1, help="Number of stacked Mamba blocks.")
+parser.add_argument("--mamba_dt_min", type=float, default=1e-3, help="Clamp min dt.")
+parser.add_argument("--mamba_dt_max", type=float, default=1e-1, help="Clamp max dt.")
 
 # Reward shaping arguments (optional)
 parser.add_argument(

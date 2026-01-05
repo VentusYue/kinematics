@@ -226,6 +226,10 @@ def train(args, seeds):
     torch.set_num_threads(1)
     start_time = time.time()
     last_checkpoint_time = start_time
+    # Use a standard list to manage checkpoints so we can explicitly delete files
+    recent_checkpoints = [] 
+    max_checkpoints = getattr(args, "num_checkpoints_to_keep", 5)
+    best_eval_reward = -float("inf")
 
     # Match the behaviour of train_rainbow: respect the current WandB login
     # and project, without forcing a specific entity or API key.
@@ -259,7 +263,7 @@ def train(args, seeds):
         level_sampler_args = None
         seeds = None
     else:
-        num_levels = 1
+        num_levels = args.num_train_seeds
         level_sampler_args = dict(
             num_actors=args.num_processes,
             strategy=args.level_replay_strategy,
@@ -360,6 +364,8 @@ def train(args, seeds):
                         episode_reward,
                         args.env_name,
                         step=count * args.num_processes,
+                        info=info,
+                        args=args,
                     )
                     # Useful for Maze: shorter episode length ~= closer to optimal path.
                     if "l" in info["episode"]:
@@ -561,13 +567,41 @@ def train(args, seeds):
             # Console logging similar to train_rainbow.py
             elapsed = time.time() - start_time
             if total_num_steps > 0:
+                steps_per_sec = total_num_steps / elapsed
+                remaining_steps = args.num_env_steps - total_num_steps
+                eta_seconds = remaining_steps / steps_per_sec if steps_per_sec > 0 else 0
+                
+                # Format ETA as h:mm:ss
+                m, s = divmod(int(eta_seconds), 60)
+                h, m = divmod(m, 60)
+                eta_str = f"{h:d}:{m:02d}:{s:02d}"
+
                 logger.logkv("minutes elapse", elapsed / 60.0)
                 logger.logkv("time / step", elapsed / total_num_steps)
+                logger.logkv("estimated time remaining", eta_str)
                 logger.logkv("train / total_num_steps", total_num_steps)
                 logger.logkv("train / mean_episode_reward", mean_train_rewards)
                 logger.logkv("test / mean_episode_reward", mean_eval_rewards)
                 logger.logkv("train / value_loss", value_loss)
                 logger.logkv("train / dist_entropy", dist_entropy)
+
+                # Best model saving logic
+                if mean_eval_rewards > best_eval_reward:
+                    best_eval_reward = mean_eval_rewards
+                    root, ext = os.path.splitext(args.model_path)
+                    best_model_path = f"{root}_best{ext}"
+                    model_dir = os.path.dirname(best_model_path)
+                    if model_dir and not os.path.exists(model_dir):
+                        os.makedirs(model_dir, exist_ok=True)
+                    torch.save(
+                        {
+                            "model_state_dict": actor_critic.state_dict(),
+                            "args": vars(args),
+                        },
+                        best_model_path,
+                    )
+                    print(f"New best model saved to {best_model_path} with reward {best_eval_reward:.4f}")
+
                 if getattr(args, "meta_rl", False):
                     if 0 in trial_returns_map:
                         logger.logkv("test / first_trial_mean_return", np.mean(trial_returns_map[0]))
@@ -633,6 +667,18 @@ def train(args, seeds):
                     ckpt_path,
                 )
                 print(f"Checkpoint saved to {ckpt_path} at step {total_num_steps}")
+                
+                # Checkpoint rotation logic
+                recent_checkpoints.append(ckpt_path)
+                if len(recent_checkpoints) > max_checkpoints:
+                    oldest_ckpt = recent_checkpoints.pop(0)
+                    if os.path.exists(oldest_ckpt):
+                        try:
+                            os.remove(oldest_ckpt)
+                            print(f"Removed old checkpoint: {oldest_ckpt}")
+                        except OSError as e:
+                            print(f"Error removing checkpoint {oldest_ckpt}: {e}")
+
                 last_checkpoint_time = time.time()
 
     # After training, save only the final (latest) model checkpoint if enabled.

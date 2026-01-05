@@ -10,7 +10,10 @@ import os
 import random
 import timeit
 
-import cv2
+try:
+    import cv2  # optional dependency (used by AtariPreprocessing for resizing)
+except ImportError:  # pragma: no cover
+    cv2 = None
 import gym
 import numpy
 import numpy as np
@@ -192,6 +195,11 @@ class AtariPreprocessing(object):
         return self.state_buffer, total_reward, done, [np.clip(total_reward, -1, 1), done_float]
 
     def adjust_frame(self):
+        if cv2 is None:
+            raise ImportError(
+                "OpenCV (cv2) is required for AtariPreprocessing.adjust_frame() but is not installed. "
+                "Install opencv-python or avoid AtariPreprocessing."
+            )
         # Take maximum over last two frames
         np.maximum(self.frame_buffer[0], self.frame_buffer[1], out=self.frame_buffer[0])
 

@@ -3,7 +3,7 @@ import wandb
 from level_replay.utils import ppo_normalise_reward, min_max_normalise_reward
 
 
-def log_train_episode_returns(episode_reward, env_name, step):
+def log_train_episode_returns(episode_reward, env_name, step, info=None, args=None):
     """
     Log per-episode training returns with multiple normalisations.
     Shared between PPO and DQN trainers.
@@ -11,15 +11,35 @@ def log_train_episode_returns(episode_reward, env_name, step):
     ppo_norm = ppo_normalise_reward(episode_reward, env_name)
     min_max_norm = min_max_normalise_reward(episode_reward, env_name)
 
-    wandb.log(
-        {
-            "Train Episode Returns": episode_reward,
-            "Train Episode Returns (normalised)": ppo_norm,
-            "Train Episode Returns (ppo normalised)": ppo_norm,
-            "Train Episode Returns (min-max normalised)": min_max_norm,
-        },
-        step=step,
-    )
+    log_dict = {
+        "Train Episode Returns": episode_reward,
+        "Train Episode Returns (normalised)": ppo_norm,
+        "Train Episode Returns (ppo normalised)": ppo_norm,
+        "Train Episode Returns (min-max normalised)": min_max_norm,
+    }
+
+    if info:
+        if "shaping_success" in info:
+            log_dict["Train Episode Success"] = float(info["shaping_success"])
+        
+        # Log shaping components if available
+        if "shaping_speed_bonus" in info:
+            log_dict["Train Episode Shaping/Speed Bonus"] = float(info.get("shaping_speed_bonus", 0.0))
+        
+        if "shaping_episode_steps" in info and args:
+            # Calculate total penalty: steps * penalty_per_step
+            # Note: reward_step_penalty is a positive float in args, but subtracted in env
+            penalty = float(info["shaping_episode_steps"]) * getattr(args, "reward_step_penalty", 0.0)
+            log_dict["Train Episode Shaping/Step Penalty"] = -penalty
+            
+        if "shaping_speed_bonus" in info and "shaping_episode_steps" in info and args:
+             # Reconstruct approximate total shaped return
+             shaped_return = episode_reward \
+                             + log_dict.get("Train Episode Shaping/Speed Bonus", 0.0) \
+                             + log_dict.get("Train Episode Shaping/Step Penalty", 0.0)
+             log_dict["Train Episode Returns (Shaped)"] = shaped_return
+        
+    wandb.log(log_dict, step=step)
 
 
 def log_eval_returns(
