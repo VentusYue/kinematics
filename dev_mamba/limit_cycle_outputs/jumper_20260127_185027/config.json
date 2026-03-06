@@ -1,0 +1,30 @@
+{
+  "model_path": "/root/logs/ppo/meta-rl-jumper-mamba-easy-step1024-n1k-trial10-gpu0-test-version=lr2e4/saved/model_step_93323264.tar",
+  "env_name": "jumper",
+  "task_seeds": [
+    0,
+    10,
+    20,
+    30,
+    40
+  ],
+  "num_steps": 2000,
+  "keep_ratio": 1.0,
+  "meta_trials_per_task": 10,
+  "hidden_size": 256,
+  "recurrent_type": "mamba",
+  "timestamp": "20260127_185027",
+  "pca_explained_variance": [
+    0.2223530113697052,
+    0.13450337946414948,
+    0.11032028496265411
+  ],
+  "episode_length_stats": {
+    "total_episodes": 12,
+    "mean": 791.3333333333334,
+    "std": 361.7817789159033,
+    "min": 142,
+    "max": 1000,
+    "median": 1000.0
+  }
+}

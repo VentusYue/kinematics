@@ -1,0 +1,21 @@
+{
+  "env_name": "bigfish",
+  "arch_name": "mamba",
+  "base_color": "#F18F01",
+  "ckpt_path": "/root/logs/ppo/meta-rl-bigfish-mamba-easy-step1024-n1k-trial10-gpu1-test-version=lr2e4/model_step_198836224.tar",
+  "T_total": 3000,
+  "loops": 10,
+  "laps": [
+    3,
+    8
+  ],
+  "n_variants": 3,
+  "sigma_mult": 2.0,
+  "seeds": [
+    122,
+    322,
+    407,
+    261,
+    1
+  ]
+}

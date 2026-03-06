@@ -1,0 +1,21 @@
+{
+  "env_name": "bossfight",
+  "arch_name": "rnn",
+  "base_color": "#A23B72",
+  "ckpt_path": "/root/logs/ppo/meta-rl-bossfight-rnn-easy-step1024-n1k-trial10-gpu1-lr2e4/model_step_167903232.tar",
+  "T_total": 3000,
+  "loops": 10,
+  "laps": [
+    3,
+    8
+  ],
+  "n_variants": 3,
+  "sigma_mult": 2.0,
+  "seeds": [
+    439,
+    34,
+    385,
+    1,
+    233
+  ]
+}

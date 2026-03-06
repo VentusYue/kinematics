@@ -1,0 +1,464 @@
+\appendix
+\onecolumn
+
+
+\section{Proof of Stability and Limit Cycles}
+\label{app:proof_limit_cycle}
+
+In this section, we provide the formal proof that a periodically driven dissipative recurrent policy induces a unique, globally attracting stable limit cycle.
+
+\subsection{Setup and Definitions}
+
+We first formalize the properties of the periodic input drive and the dissipative nature of the policy's recurrent dynamics.
+
+\begin{definition}[Periodic Input Drive]
+\label{def:periodic_input}
+Let $\{u_t\}_{t\ge 0}$ denote the sequence of effective inputs to the recurrent policy. We say the drive is $T$-periodic if:
+\begin{equation}
+u_{t+T} = u_t, \qquad \forall t \ge 0.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Dissipative Policy Dynamics]
+\label{def:dissipative}
+Let $h_t \in \mathbb{R}^n$ be the policy memory state evolving according to $h_{t+1} = f(h_t, u_t)$. We assume the dynamics are strictly contractive with respect to the state $h$. Specifically, there exists a norm $\|\cdot\|$ and a contraction factor $0 < \lambda < 1$ such that for any input $u$ and any pair of states $h, h' \in \mathbb{R}^n$:
+\begin{equation}
+\|f(h, u) - f(h', u)\| \le \lambda \|h - h'\|.
+\end{equation}
+\end{definition}
+
+To analyze the long-term behavior over full episodes, we introduce the stroboscopic map.
+
+\begin{definition}[Stroboscopic Map]
+Fix a $T$-periodic input sequence $\{u_t\}_{t=0}^{T-1}$. Let $F_t(\cdot) := f(\cdot, u_t)$. The stroboscopic map $S: \mathbb{R}^n \to \mathbb{R}^n$ represents the state evolution over one complete period $T$:
+\begin{equation}
+S := F_{T-1} \circ F_{T-2} \circ \cdots \circ F_0.
+\end{equation}
+A fixed point $h^*$ of $S$ (i.e., $S(h^*) = h^*$) corresponds to the initial state of a $T$-periodic trajectory.
+\end{definition}
+
+\subsection{Proof of Existence and Uniqueness}
+
+\begin{lemma}[Contraction of the Episode Map]
+Under the assumption of dissipative dynamics (Definition \ref{def:dissipative}), the stroboscopic map $S$ is a contraction mapping with Lipschitz constant $\lambda^T$. That is:
+\begin{equation}
+\|S(h_1) - S(h_2)\| \le \lambda^T \|h_1 - h_2\|, \qquad \forall h_1, h_2 \in \mathbb{R}^n.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Definition \ref{def:dissipative}, each single-step map $F_t$ is $\lambda$-Lipschitz. Since $S$ is the composition of $T$ such maps, the Lipschitz constant of $S$ is the product of the individual constants. Thus, $L_S \le \prod_{t=0}^{T-1} \lambda = \lambda^T$. Since $0 < \lambda < 1$, we have $\lambda^T < 1$.
+\end{proof}
+
+\begin{theorem}[Global Convergence to a Limit Cycle]
+\label{thm:main_proof}
+Given a $T$-periodic input and dissipative policy dynamics, there exists a unique periodic trajectory $\{h_t^*\}_{t=0}^{T-1}$. Furthermore, for any initial policy state $h_0$, the trajectory converges exponentially to this periodic orbit.
+\end{theorem}
+
+\begin{proof}
+\textbf{Existence and Uniqueness:} Since $S$ is a contraction mapping on the Banach space $\mathbb{R}^n$ (Lemma 1), by the Banach Fixed-Point Theorem, $S$ admits a unique fixed point $h^*$. This fixed point generates the periodic orbit $h_{t+1}^* = f(h_t^*, u_t)$ with $h_0^* = h^*$, satisfying $h_T^* = S(h^*) = h^*$.
+
+\textbf{Global Convergence:} The Banach Fixed-Point Theorem further guarantees that for any initial $h_0$, the sequence of states at the start of each episode, $h_{kT} = S^k(h_0)$, converges to $h^*$ as $k \to \infty$. specifically:
+\begin{equation}
+\|h_{kT} - h^*\| \le \lambda^{kT} \|h_0 - h^*\|.
+\end{equation}
+This implies exponential convergence of the policy memory to the unique limit cycle.
+\end{proof}
+
+
+\section{Experiment Setup}
+
+To demonstrate that the dynamical structures studied in this work are not an artifact of a single benchmark, architecture, or optimization method, we design our empirical evaluation to be comprehensive along four orthogonal axes: (1)~task family, (2)~task-instance diversity (seeds), (3)~recurrent architecture, and (4)~optimization algorithm.
+This broad coverage is critical for establishing the generality of our theoretical claims.
+
+\paragraph{Task Families.}
+We evaluate across two qualitatively different task families that span a wide spectrum of complexity:
+(i)~a controlled open-ended maze navigation task trained via evolution strategies, and
+(ii)~high-dimensional visual control on the Procgen benchmark~\citep{cobbe2020leveraging} trained via gradient-based reinforcement learning.
+
+\paragraph{Recurrent Architectures.}
+To verify that our findings are not tied to a particular recurrence parameterization, we systematically evaluate three widely-used recurrent-core architectures that represent distinct computational paradigms:
+\begin{itemize}[leftmargin=*, nosep]
+    \item \emph{Elman RNN}~\citep{elman1990finding}: the classical recurrent architecture with simple additive hidden-state updates;
+    \item \emph{GRU}~\citep{cho2014learning}: a gated recurrent unit with update and reset gates that mitigate vanishing gradients;
+    \item \emph{Mamba}~\citep{gu2023mamba}: a selective state-space model that provides an alternative to attention-based sequence modeling with linear-time complexity.
+\end{itemize}
+These three architectures collectively span the major classes of recurrent policies used in modern deep reinforcement learning, from classical RNNs to gated units to state-space models.
+
+\paragraph{Task-Instance Diversity (Seeds).}
+To ensure statistical robustness and rule out memorization effects, we train and evaluate on large-scale procedurally generated task distributions:
+\begin{itemize}[leftmargin=*, nosep]
+    \item For maze navigation, we sample up to 1,000,000 distinct maze seeds over the course of training and evaluation;
+    \item For Procgen, we use 50,000 level seeds per environment type (e.g., \emph{CoinRun}, \emph{Heist}, \emph{CaveFlyer}, \emph{Jumper}, among others), with strictly disjoint training and evaluation seed sets.
+\end{itemize}
+This massive scale of task coverage---totaling several hundred thousand unique task instances across all experiments---ensures that any emergent geometric or dynamical structure we measure reflects genuine adaptation capabilities rather than artifacts of a narrow task subset.
+
+\paragraph{Optimization Algorithms.}
+We employ two fundamentally different optimization paradigms to demonstrate algorithm-agnostic emergence of the reported phenomena:
+\begin{itemize}[leftmargin=*, nosep]
+    \item Natural Evolution Strategies (NES)~\citep{wierstra2014natural}: a gradient-free, population-based method for maze navigation;
+    \item Proximal Policy Optimization (PPO)~\citep{schulman2017proximal}: a gradient-based policy optimization algorithm for Procgen.
+\end{itemize}
+
+\paragraph{Meta-RL Trial Structure.}
+Both experimental regimes are unified under the $RL^2$ (fast--slow) meta-reinforcement learning framework~\citep{duan2016rl,wang2016learning}. Within a trial, the policy's recurrent hidden state serves as a \emph{fast adaptation variable} that is preserved across episodes, enabling within-task learning through hidden-state dynamics. Meanwhile, the network weights are optimized as \emph{slow variables} across trials (via NES in maze and PPO in Procgen), capturing cross-task meta-knowledge. This separation of timescales is central to the limit-cycle phenomenology we study: the fast dynamics implement task-specific adaptation, while the slow dynamics shape the attractor landscape.
+
+\subsection{Open-Ended Maze Navigation (Evolution Strategies)}
+\label{app:training}
+
+\paragraph{Task Environment.}
+We implement an open-ended navigation task on a $10 \times 10$ discrete grid. To ensure diversity, mazes are procedurally generated by assigning obstacles to cells with a 30\% probability, followed by a connectivity check (via connected component analysis) to discard unsolvable layouts. This results in a massive combinatorial search space ($2^{100}$ potential configurations), preventing the agent from relying on memorization. 
+
+We index each procedurally generated instance by a unique random seed. Over the course of training and evaluation, we sample up to 1,000,000 distinct maze seeds, ensuring that our analysis captures general adaptation behavior rather than properties specific to a narrow subset of mazes.
+
+The agent operates under partial observability, receiving input only from a $3 \times 3$ local window centered on its current position. This information bottleneck compels the agent to integrate information over time to build an internal model of the maze structure. The action space consists of four discrete movements: \emph{up}, \emph{down}, \emph{left}, \emph{right}.
+
+\paragraph{Recurrent Architecture.}
+We instantiate the policy with each of the three recurrent cores (Elman RNN, GRU, Mamba). At each time step $t$, the network processes the local observation $o_t$ together with the previous memory state $h_{t-1}$ to produce an updated memory $h_t$ and an action distribution. A linear readout maps $h_t$ to a softmax distribution over the four actions. The hidden-state dimension is set to 256 for all architectures.
+
+\paragraph{Meta-RL Trial Structure.}
+We adopt the $RL^2$ meta-RL trial protocol~\citep{duan2016rl} to elicit within-task adaptation. A single trial consists of multiple episodes in the same fixed maze instance. When the agent reaches the goal (or times out), its physical position is reset to the start, while its recurrent hidden state is preserved across episodes within the trial. This design separates adaptation (via hidden-state evolution on a fast timescale) from learning (via weight updates on a slow timescale across trials).
+
+\paragraph{Training via Natural Evolution Strategies.}
+We optimize the policy using Natural Evolution Strategies (NES)~\citep{wierstra2014natural}. The objective is to minimize the path length of the final episode in a trial, incentivizing the agent not merely to solve the maze, but to internalize the optimal path through adaptation. The fitness evaluation logic is detailed in Algorithm~\ref{alg:nes_maze}.
+
+\begin{algorithm}[tb]
+\caption{Meta-Training Fitness Evaluation (NES)}
+\label{alg:nes_maze}
+\begin{algorithmic}[1]
+\STATE {\bfseries Input:} Population of perturbed parameters $\{\theta_i\}_{i=1}^N$, Maze Generator $\mathcal{M}$
+\FOR{each candidate $\theta_i$ in parallel}
+    \STATE Sample maze $M \sim \mathcal{M}$
+    \STATE Initialize hidden state $h_0 = \mathbf{0}$, position $p_0 = \text{Start}$
+    \STATE \textit{// Execute Trial (Sequence of Episodes)}
+    \WHILE{Trial Budget not exceeded}
+        \STATE Run episode until Goal or Timeout
+        \IF{Goal Reached}
+            \STATE $L_{last} \leftarrow$ Current episode path length
+            \STATE Reset $p \to \text{Start}$ only (preserve $h$)
+        \ELSE
+            \STATE Reset $p \to \text{Start}$ and $h \to \mathbf{0}$ (soft failure reset)
+        \ENDIF
+    \ENDWHILE
+    \STATE {\bfseries Return} Fitness $F_i = \text{CentralRankTransform}(L_{last})$ 
+    \STATE \textit{// Higher rank assigned to shorter final path lengths}
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+
+\subsection{High-Dimensional Visual Control (Procgen)}
+
+\paragraph{Task Environment.}
+We evaluate on the Procgen Benchmark~\citep{cobbe2020leveraging}, a suite of procedurally generated arcade-style environments with high-dimensional visual observations ($64 \times 64 \times 3$ RGB) and diverse level structures. We include multiple environment types spanning different dynamics and memory demands, including \emph{CoinRun}, \emph{Heist}, \emph{CaveFlyer}, \emph{Jumper}, \emph{Maze}, and \emph{Ninja}. For each environment type, we train on 50,000 level seeds and evaluate on a strictly disjoint set of held-out seeds to measure generalization across unseen procedural instances. This yields a total of several hundred thousand unique task instances across all Procgen experiments.
+
+\paragraph{Recurrent Architecture.}
+The agent architecture consists of a convolutional encoder (ResNet-style~\citep{he2016deep} or a smaller CNN depending on the setting) followed by a recurrent dynamics model. The encoder processes the visual input into a compact latent embedding, which is then fed into the recurrent core (Elman RNN, GRU, or Mamba) maintaining the hidden state $h_t$. The recurrent output is projected by two linear heads: a policy head producing a categorical distribution over discrete actions ($|\mathcal{A}|=15$ for Procgen), and a value head estimating the state value function for the actor-critic algorithm.
+
+\paragraph{Meta-RL Trial Structure.}
+Consistent with the $RL^2$ framework~\citep{duan2016rl,wang2016learning}, we organize training into trials, where each trial consists of a fixed number of episodes ($K \in \{2, \ldots, 7\}$ depending on the environment) played on the same level seed. The recurrent hidden state is preserved across episode boundaries within a trial and is only reset when a new trial (i.e., a new level seed) begins. This design forces task-specific information to be accumulated in $h_t$ for within-trial adaptation, while the network weights capture slow, cross-task meta-knowledge.
+
+\paragraph{Training via Proximal Policy Optimization.}
+We train the recurrent policies using Proximal Policy Optimization (PPO)~\citep{schulman2017proximal} with Generalized Advantage Estimation (GAE)~\citep{schulman2016high}. We use the Adam optimizer~\citep{kingma2015adam} with a learning rate of $5 \times 10^{-4}$. The training process runs on 64 parallel environments to collect experience, with gradients averaged across mini-batches. To encourage exploration and prevent premature convergence, we include an entropy regularization term in the objective ($\beta_{\text{ent}} = 0.01$). We train for a total of $10^8$ environment steps per configuration.
+
+More precisely, PPO updates the slow parameters $\theta$ of the recurrent policy $\pi_\theta(a_t \mid o_t, h_{t-1})$ by maximizing the clipped surrogate objective:
+\begin{equation}
+L^{\text{CLIP}}(\theta) = \mathbb{E}_t\left[\min\left(r_t(\theta)\hat{A}_t,\; \text{clip}\big(r_t(\theta), 1-\epsilon, 1+\epsilon\big)\hat{A}_t\right)\right],
+\end{equation}
+where $r_t(\theta)=\frac{\pi_\theta(a_t\mid o_t,h_{t-1})}{\pi_{\theta_{\text{old}}}(a_t\mid o_t,h_{t-1})}$, $\epsilon=0.2$ is the PPO clip parameter, and $\hat{A}_t$ is computed using GAE with $\gamma=0.999$ and $\lambda_{\text{GAE}}=0.95$. We jointly optimize a value-function loss (coefficient $0.5$) and an entropy bonus. This combination yields a stable gradient-based optimizer for recurrent meta-RL agents: fast adaptation is implemented by the learned hidden-state dynamics, while PPO provides the slow outer-loop improvement across the large distribution of level seeds.
+
+
+\section{Hybrid Dynamical Systems}
+\label{app:hds}
+
+\textbf{System Modeling.} To rigorously analyze the causal coupling between the agent and the environment, we formalize the interaction as a closed-loop \textbf{Hybrid Dynamical System (HDS)}. We define the joint state space as $\mathcal{Z} = \mathcal{Q} \times \mathcal{X}$, where $\mathcal{Q}$ represents the discrete environmental states (e.g., maze coordinates, obstacle configurations) and $\mathcal{X} \subseteq \mathbb{R}^n$ denotes the continuous neural hidden states.
+
+The time-evolution of this joint system can be condensed into two coupled recurrence relations representing the agent and the environment respectively:
+
+\[
+\begin{cases}
+h_{t+1} = f_{\theta}(h_t, \mathrm{obs}(q_t)), & \text{(Agent Memory Dynamics)} \\
+q_{t+1} = \mathcal{T}(q_t, \pi_{\theta}(h_t)). & \text{(Physical State Evolution)}
+\end{cases}
+\]
+
+Here, the first equation governs the agent's internal evolution, where the recurrent function $f_{\theta}$ updates the memory based on the partial observation derived from the current physical state $q_t$. The second equation governs the physical evolution, where the environment's transition operator $\mathcal{T}$ updates the physical state based on the action sampled directly from the policy $\pi_{\theta}(h_t)$.
+
+This formulation effectively proves that the agent-environment loop constitutes a unified dynamical entity. By tracking the evolution of the joint state $z_t = (q_t, h_t)$ in the product space $\mathcal{Z}$, we resolve the "causal paradox" inherent in embodied intelligence: we no longer view the network merely as a passive responder to environmental stimuli, but as an active component in a bidirectional causal loop where neural states drive physical transitions and vice versa.
+
+\section{Action-Consistency Filter (ACF)}
+\label{app:acf}
+
+While the Periodically-Kicked Drive (PKD) mechanism effectively reveals the landscape of \textit{potential} limit cycles within the recurrent policy's state space, not all such cycles are functionally relevant. A periodic input stream might entrain the network into a stable "ghost orbit" that is mathematically stable under the forced input but generates actions inconsistent with the input itself. Such an orbit would break the causal loop in a real interaction.
+
+To isolate the specific neural structure responsible for a given behavior, we employ the \textbf{Action-Consistency Filter (ACF)}. This procedure verifies the \textbf{closed-loop self-sustainment} condition: a valid neural limit cycle must produce the exact sequence of actions required to generate the observation stream that drives it.
+
+The filtering pipeline proceeds as follows:
+\begin{enumerate}
+    \item \textbf{PKD Extraction:} We first record a ground-truth trajectory of length $T$ (the period) from the agent's interaction with the environment, extracting the cyclic observation sequence $\mathcal{O}_{seq}$ and the target action sequence $\mathcal{A}_{target}$.
+    \item \textbf{Large-Scale Probing:} We initialize a large population of random hidden states ($N=100,000$) to broadly sample the basins of attraction in the neural phase space.
+    \item \textbf{Entrainment:} We apply the observation sequence $\mathcal{O}_{seq}$ as a repeated external drive to these states for a sufficient warmup period (e.g., 1,000 steps). Due to the contractive nature of the trained network, most trajectories will collapse onto stable manifolds.
+    \item \textbf{Convergence \& Consistency Check:} After entrainment, we first discard trajectories that have not converged to a periodic orbit. To address concerns regarding high-dimensional closure, we explicitly measure the \textbf{Closure Error} $\delta = \|\mathbf{h}_T - \mathbf{h}_0\|_2$. We find that for retained candidates, $\delta$ is concentrated at the magnitude of $10^{-5}$, confirming that these are genuine periodic orbits in the high-dimensional space, not merely projection artifacts.
+    \item \textbf{Filtering:} Finally, we check the readout constraint: does the neural state at each step of the cycle decode to the correct action in $\mathcal{A}_{target}$? Only cycles satisfying both convergence and action consistency are retained.
+\end{enumerate}
+
+The detailed algorithm is provided in Algorithm~\ref{alg:acf}.
+
+\begin{algorithm}[h]
+\caption{Action-Consistency Filter (ACF)}
+\label{alg:acf}
+\begin{algorithmic}[1]
+\STATE {\bfseries Input:} Recurrent Policy $f_\theta$, Readout $\pi_\theta$
+\STATE {\bfseries Input:} Ground Truth Obs Sequence $\mathcal{O} = \{o_1, \dots, o_T\}$, Target Actions $\mathcal{A} = \{a_1, \dots, a_T\}$
+\STATE {\bfseries Hyperparameters:} Number of seeds $N=100000$, Warmup steps $K=1000$, Convergence thresh $\epsilon$
+\STATE {\bfseries Output:} Set of Validated Limit Cycles $\mathbf{C}_{valid}$
+
+\STATE Initialize $\mathbf{C}_{valid} \leftarrow \emptyset$
+\STATE Generate $N$ random initial hidden states $\{h^{(i)}_0\}_{i=1}^N \sim \mathcal{N}(0, I)$
+
+\FOR{each candidate state $h^{(i)}_0$ in parallel}
+    \STATE $h \leftarrow h^{(i)}_0$
+    \STATE \textit{// Phase 1: Entrainment (Apply PKD)}
+    \FOR{step $k = 1$ to $K$}
+        \STATE $t \leftarrow (k-1) \pmod T + 1$
+        \STATE $h \leftarrow f_\theta(h, o_t)$
+    \ENDFOR
+    
+    \STATE \textit{// Phase 2: Capture Cycle \& Check Convergence}
+    \STATE $h_{start} \leftarrow h$
+    \STATE $\text{Cycle} \leftarrow []$
+    \STATE $\text{Actions} \leftarrow []$
+    \FOR{step $t = 1$ to $T$}
+        \STATE $a_{pred} \leftarrow \arg\max \pi_\theta(h)$
+        \STATE $\text{Cycle.append}(h)$
+        \STATE $\text{Actions.append}(a_{pred})$
+        \STATE $h \leftarrow f_\theta(h, o_t)$
+    \ENDFOR
+    
+    \STATE \textit{// Check 1: Is it a closed loop? (Periodicity)}
+    \STATE $\delta_{closure} \leftarrow \|h - h_{start}\|_2$
+    \IF{$\delta_{closure} > \epsilon$}
+        \STATE \textbf{continue} 
+    \ENDIF
+    
+    \STATE \textit{// Check 2: Action Consistency}
+    \IF{$\text{Actions} == \mathcal{A}$}
+        \STATE $\mathbf{C}_{valid}.\text{add}(\text{Cycle})$
+    \ENDIF
+\ENDFOR
+
+\STATE {\bfseries Return} $\mathbf{C}_{valid}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig/acf.pdf}
+    \caption{\textbf{Visualizing the landscape of entrained attractors under Periodically-Kicked Drive.} 
+    We probe the neural state space of a GRU policy by initializing \textbf{100,000} random hidden states and driving them with a fixed, task-derived PKD sequence. The resulting converged orbits are projected via PCA. 
+    \textbf{Color Coding:} Orbits are colored by their \textbf{Action Consistency Error}—the discrepancy between the policy's open-loop action outputs and the ground-truth actions required to sustain the cycle (Green: Low Error/Consistent; Red: High Error/Inconsistent).
+    \textbf{Insight:} While the periodic drive entrains a vast number of states into stable periodic orbits (the dissipative "ghost orbits" shown in red), only specific, tightly clustered regions (green) satisfy the causal self-sustainment condition. This visualizes that periodicity provided by resets/PKD is necessary but not sufficient; the learned internal structure must also align to close the sensorimotor loop.}
+    \label{fig:acf_clusters}
+\end{figure*}
+
+\textbf{Distinguishing Learned Dynamics from Trivial Resets.} It is crucial to note that the emergence of these self-sustaining limit cycles is \textit{not} a trivial consequence of the episodic task structure. One might argue that environmental resets naturally impose periodicity on the observations, thereby forcing the neural state into a loop. However, our ACF analysis reveals that while resets indeed create a periodic drive, this condition is insufficient for closed-loop stability.
+
+As visualized in Figure~\ref{fig:acf_clusters}, when we probe the state space with 100,000 initializations under a fixed PKD, we find a vast landscape of mathematically stable attractors. However, the majority of these are "ghost orbits" (red) that fail the action-consistency check. They are merely entrained echoes of the input forcing. Valid limit cycles (green) appear only as distinct, isolated clusters where the policy's internal dynamics precisely align with the external drive to produce the correct actions. In a real interaction, any state falling into the "red ocean" would immediately diverge from the cycle after a reset, breaking the loop. Thus, the limit cycles we observe are specific, learned dynamical structures, not generic artifacts of environmental periodicity.
+
+\section{Behavioral Embedding: Behavioral Potential Field (BPF)}
+
+We introduce the \textbf{Behavioral Potential Field (BPF)} as a method to encode variable-length navigation paths into a fixed-resolution scalar field. This representation allows us to quantify geometric similarities—such as path shape, direction, and detour magnitude—using standard vector space metrics (e.g., Euclidean distance), effectively approximating a transport-cost metric in a computationally efficient manner.
+
+\textbf{Field Construction.}
+Conceptually, we treat each discrete point in the agent's trajectory $\tau = \{p_1, p_2, \ldots, p_L\}$ as a potential source radiating energy into the surrounding space. We define a fixed grid (e.g., $21 \times 21$) representing the maze area. For every point $p_k$ in the trajectory, we compute a "radiance field" where the intensity decays linearly with Euclidean distance from $p_k$. To aggregate the full trajectory into a single representation, we apply a \textbf{maximum-value fusion} rule across all time steps. This ensures that the resulting field captures the "ridge" of the path without saturation issues common in summation methods.
+
+\textbf{Algorithm.}
+The construction process is formalized in Algorithm~\ref{alg:bpf}. The parameters $\alpha$ (max intensity) and $R_{\text{eff}}$ (effective radius) control the width and gradient of the field. By flattening the resulting grid $\mathbf{F}$, we obtain a fixed-dimensional embedding vector for any trajectory, regardless of its original temporal length.
+
+\begin{algorithm}[tb]
+\caption{Construction of Behavioral Potential Field (BPF)}
+\label{alg:bpf}
+\begin{algorithmic}[1]
+\STATE {\bfseries Input:} Trajectory sequence $\tau = \{p_1, p_2, \dots, p_L\}$, Grid dimensions $H \times W$
+\STATE {\bfseries Hyperparameters:} Top intensity $\alpha$, Base intensity $\beta$, Effective Radius $R_{\text{eff}}$
+\STATE {\bfseries Output:} Behavioral Field Matrix $\mathbf{F}$
+
+\STATE Initialize global field $\mathbf{F} \leftarrow \mathbf{0}_{H \times W}$
+\STATE Generate coordinate grids $\mathbf{X}, \mathbf{Y}$ for the $H \times W$ space
+
+\FOR{each point $p_k = (x_k, y_k)$ in $\tau$}
+    \STATE \textit{// 1. Compute Euclidean distance from current point to all pixels}
+    \STATE $\mathbf{D} \leftarrow \sqrt{(\mathbf{X} - x_k)^2 + (\mathbf{Y} - y_k)^2}$
+    
+    \STATE \textit{// 2. Generate linear radiance field for this point}
+    \STATE $\mathbf{I}_{\text{local}} \leftarrow (\alpha - \beta) \cdot \frac{R_{\text{eff}} - \mathbf{D}}{R_{\text{eff}}} + \beta$
+    
+    \STATE \textit{// 3. Apply truncation (intensity is 0 beyond effective radius)}
+    \STATE $\mathbf{I}_{\text{local}} \leftarrow \text{where}(\mathbf{D} < R_{\text{eff}}, \mathbf{I}_{\text{local}}, 0)$
+    
+    \STATE \textit{// 4. Max-Fusion: Update global field}
+    \STATE $\mathbf{F} \leftarrow \max(\mathbf{F}, \mathbf{I}_{\text{local}})$
+\ENDFOR
+
+\STATE {\bfseries Return} $\mathbf{F}$
+\end{algorithmic}
+\end{algorithm}
+
+
+\textbf{Metric Properties.}
+We utilize the $L_2$ norm (Euclidean distance) between two flattened BPF vectors to quantify behavioral divergence. Because the BPF encodes spatial proximity as intensity intensity, the $L_2$ difference between two fields naturally scales with the geometric deformation required to transform one path into another. This provides a smooth, differentiable proxy for comparing the "shape" of strategies.
+
+
+\section{Relating Neural and Behavioral Geometries via CCA}
+
+To systematically examine the structural correspondence between the agent's internal memory and its physical behavior, we employ \textbf{Canonical Correlation Analysis (CCA)}. Unlike standard correlation which operates on scalar variables, CCA identifies linear relationships between two high-dimensional datasets.
+
+\textbf{Optimization Objective.}
+Let $\mathbf{X} \in \mathbb{R}^{N \times d_x}$ denote the dataset of neural hidden states (e.g., GRU vectors) and $\mathbf{Y} \in \mathbb{R}^{N \times d_y}$ denote the corresponding Behavioral Potential Fields (BPFs), where $N$ is the number of samples. CCA seeks pairs of projection vectors $u \in \mathbb{R}^{d_x}$ and $v \in \mathbb{R}^{d_y}$ such that the correlation between the projected variables (canonical variates) is maximized:
+
+\begin{equation}
+\label{eq:cca_obj}
+\rho = \max_{u, v} \frac{u^T \Sigma_{XY} v}{\sqrt{u^T \Sigma_{XX} u} \sqrt{v^T \Sigma_{YY} v}}
+\end{equation}
+
+where $\Sigma_{XX}$ and $\Sigma_{YY}$ are the covariance matrices of neural and behavioral data respectively, and $\Sigma_{XY}$ is the cross-covariance matrix. This optimization is solved iteratively to find orthogonal pairs of directions $(u_i, v_i)$ corresponding to descending correlation values $\rho_i$.
+
+\textbf{Analysis Workflow.}
+The complete pipeline is formalized in Algorithm~\ref{alg:cca_pipeline}. We first apply Principal Component Analysis (PCA) to both the neural states and the BPFs. This preprocessing step serves two purposes: it reduces dimensionality to prevent overfitting and acts as a whitening transform. The CCA algorithm then operates on these compressed representations, yielding three key outputs:
+\begin{itemize}
+    \item \textbf{Canonical Correlations ($\rho$):} A spectrum of scalar values quantifying the strength of alignment for each mode. High values in the first $k$ modes indicate a shared geometric structure of dimensionality $k$.
+    \item \textbf{Canonical Vectors ($U, V$):} The projection weights that define \textit{which} features (e.g., specific neurons or spatial regions in BPF) contribute most to the alignment.
+    \item \textbf{Canonical Variates:} The coordinates of the data in the shared canonical space, allowing us to visualize and compare the manifolds directly (as seen in Section 5).
+\end{itemize}
+
+\begin{algorithm}[tb]
+\caption{Neural-Behavioral Alignment Pipeline}
+\label{alg:cca_pipeline}
+\begin{algorithmic}[1] % [1] 开启行号
+    \STATE {\bfseries Input:} Neural dataset $\mathbf{H} \in \mathbb{R}^{N \times D_{neuron}}$, Behavioral dataset $\mathbf{F} \in \mathbb{R}^{N \times D_{pixel}}$
+    \STATE {\bfseries Hyperparameters:} PCA components $k_x, k_y$, CCA components $k_{cca}$
+
+    \STATE % 空行，用于分隔
+    \STATE \textit{// Stage 1: Preprocessing \& Basis Rotation}
+    \STATE $\mathbf{H}_{pca} \leftarrow \text{PCA}(\mathbf{H}, \text{n\_components}=k_x)$
+    \STATE $\mathbf{F}_{pca} \leftarrow \text{PCA}(\mathbf{F}, \text{n\_components}=k_y)$
+
+    \STATE \textit{// Standardize to zero mean and unit variance}
+    \STATE $\tilde{\mathbf{H}} \leftarrow \text{StandardScaler}(\mathbf{H}_{pca})$
+    \STATE $\tilde{\mathbf{F}} \leftarrow \text{StandardScaler}(\mathbf{F}_{pca})$
+
+    \STATE
+    \STATE \textit{// Stage 2: Canonical Correlation Analysis}
+    \STATE Solve CCA: find $U, V$ maximizing Eq.~\ref{eq:cca_obj} on $(\tilde{\mathbf{H}}, \tilde{\mathbf{F}})$
+
+    \STATE
+    \STATE \textit{// Stage 3: Project to Canonical Space}
+    \STATE $\mathbf{Z}_{neural} \leftarrow \tilde{\mathbf{H}} U$ \hfill \textit{\{Neural Canonical Variates\}}
+    \STATE $\mathbf{Z}_{behavior} \leftarrow \tilde{\mathbf{F}} V$ \hfill \textit{\{Behavioral Canonical Variates\}}
+    \STATE $\rho \leftarrow \text{diag}(\text{corr}(\mathbf{Z}_{neural}, \mathbf{Z}_{behavior}))$
+
+    \STATE {\bfseries Return} Canonical Correlations $\rho$, Variates $\mathbf{Z}_{neural}, \mathbf{Z}_{behavior}$
+\end{algorithmic}
+\end{algorithm}
+
+
+\section{CCA Aligned Structures}
+\label{app:cca_structures}
+
+In this section, we provide expanded visualizations of the Canonical Correlation Analysis (CCA) results to substantiate the structural isomorphism between the agent's internal memory and its physical behavior. To ensure the statistical robustness of these geometric portraits, we conducted a large-scale sampling procedure: for each experimental setting (e.g., Jumper-PPO-Mamba), we harvested \textbf{20,000} distinct task instances and their corresponding neural limit cycles.
+
+We project both the neural hidden states and the behavioral potential fields (BPFs) of these \textbf{20,000} samples into their shared canonical space. Figures~\ref{fig:cca_angle_app} and~\ref{fig:cca_distance_app} display the results across different experimental configurations. In each panel, we visualize the geometry spanned by the first 9 Canonical Modes (CM1--CM9). The \textbf{top row} of each subplot represents the manifold structure in the \textbf{neural state space}, while the \textbf{bottom row} represents the corresponding structure in the \textbf{behavioral space}.
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{fig/cca_angle_app.pdf}
+    \caption{\textbf{CCA-aligned manifolds colored by Cyclic Phase (Angle).} 
+    This figure visualizes the topological alignment between neural and behavioral manifolds for a population of \textbf{20,000} sampled limit cycles per task setting. 
+    We show the projections onto the first 9 Canonical Modes. 
+    The data points are colored by their \textbf{angular phase} along the limit cycle. 
+    The striking similarity in color gradients between the neural projections (top rows) and behavioral projections (bottom rows) across multiple dimensions (CM1--CM9) confirms that the recurrent policy maintains a high-dimensional representation that topologically mirrors the cyclic phase of the physical execution, robustly consistent across the large-scale dataset.}
+    \label{fig:cca_angle_app}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{fig/cca_distance_app.pdf}
+    \caption{\textbf{CCA-aligned manifolds colored by Trajectory Displacement.} 
+    This figure visualizes the metric alignment between neural and behavioral manifolds, again utilizing the \textbf{20,000} samples per setting.
+    The same manifolds as in Figure~\ref{fig:cca_angle_app} are now colored by the \textbf{physical length (displacement)} of the trajectory (e.g., from purple/short to yellow/long). 
+    The consistent radial gradients observed in both the neural (top rows) and behavioral (bottom rows) canonical variates demonstrate that the neural space preserves an isometric encoding of the physical distance. 
+    This suggests the agent's memory acts as a coordinate system that encodes not just "where I am in the cycle" (phase), but "which cycle I am in" (magnitude/geometry).}
+    \label{fig:cca_distance_app}
+\end{figure*}
+
+
+\section{Control Experiment: Ruling out Dimensionality Artifacts}
+\label{app:control_experiment}
+
+A critical concern in high-dimensional geometric analysis is the potential for ``overfitting'' or statistical artifacts. Specifically, one might hypothesize that the high canonical correlations ($>0.7$ for 10+ dimensions) observed in our main results are merely a consequence of the high dimensionality of the state space ($D_{hidden}=256 \sim 512$), or simply due to the linear constraint of outputting the correct actions, rather than reflecting a learned dynamical structure.
+
+To rigorously rule out these possibilities, we designed a \textbf{Random Control Experiment} on a large scale. We constructed a baseline using an untrained RNN with random weights. Crucially, to ensure a fair comparison, we did not simply sample random noise; we generated a dataset of \textbf{10,000} \textit{Action-Constrained Pseudo-Manifolds}. As detailed in Algorithm~\ref{alg:random_control}, for every state in a real behavioral trajectory, we generated a random neural state and projected it (via Gram-Schmidt orthogonalization) to ensure that it triggers the \textit{exact same action} through the readout layer as the optimized agent.
+
+This procedure creates a ``Pseudo-Neural Limit Cycle'' that is functionally identical to the trained agent (it produces the same behavior) but structurally devoid of learned recurrence. We then performed the same CCA pipeline between these \textbf{10,000} pseudo-cycles and their corresponding behavioral BPFs.
+
+\begin{algorithm}[tb]
+\caption{Generation of Action-Constrained Pseudo-Manifolds}
+\label{alg:random_control}
+\begin{algorithmic}[1]
+\STATE {\bfseries Input:} Target behavioral action sequence $A = \{a_1, \dots, a_T\}$, Readout Matrix $W_{out}$, Hidden Dimension $D$
+\STATE {\bfseries Output:} Pseudo-Neural Trajectory $H_{pseudo}$
+
+\STATE Initialize $H_{pseudo} \leftarrow []$
+\FOR{$t = 1$ to $T$}
+    \STATE \textit{// 1. Generate isotropic random noise}
+    \STATE $v_{rand} \sim \mathcal{N}(0, I_D)$
+    
+    \STATE \textit{// 2. Identify target action vector and non-target vectors}
+    \STATE $w_{target} \leftarrow W_{out}[a_t]$
+    \STATE $W_{other} \leftarrow W_{out}[\setminus a_t]$
+    
+    \STATE \textit{// 3. Apply Gram-Schmidt / Projection to enforce action constraint}
+    \STATE \textit{// Project noise into a subspace where $w_{target}$ dominates $W_{other}$}
+    \STATE $v_{constrained} \leftarrow \text{OrthogonalizeAndScale}(v_{rand}, w_{target}, W_{other})$
+    
+    \STATE \textit{// Verify constraint: $\arg\max(W_{out} v_{constrained}) == a_t$}
+    \STATE $H_{pseudo}.\text{append}(v_{constrained})$
+\ENDFOR
+
+\STATE {\bfseries Return} $H_{pseudo}$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Results and Discussion.}
+The comparison, based on \textbf{10,000} samples for both the control and experimental groups, yields a decisive contrast that effectively validates the Isometry Hypothesis.
+
+\begin{itemize}
+    \item \textbf{Spectral Collapse vs. Sustained Alignment:} As shown in the spectral plots of Figure~\ref{fig:control_comparison_random} and Figure~\ref{fig:control_comparison_gru}, the canonical correlations for the \textbf{10,000} random control samples collapse rapidly after the first 3 dimensions (likely corresponding to the trivial degrees of freedom required to code X/Y/Action). In contrast, the trained GRU sustains high correlations ($>0.7$) for over 10 dimensions across the same sample size.
+    
+    \item \textbf{Visual Chaos vs. Geometric Order:} The visualizations of the canonical modes (CM) further illustrate this difference. In the trained network (Figure~\ref{fig:control_comparison_gru}), the projections of the neural state (top row) and behavior (bottom row) exhibit identical, smooth geometric gradients across CM0--CM5. In the random control (Figure~\ref{fig:control_comparison_random}), however, the neural projections manifest as unstructured point clouds with no visual correspondence to the behavioral manifold, despite the actions being mathematically forced to match.
+\end{itemize}
+
+This large-scale evidence confirms that the high-dimensional alignment we observe is not a trivial artifact of action mimicry or dimensionality, but a specific, emergent property of the \textit{learned recurrent dynamics}.
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{fig/cca_Maze-ES-random.pdf}
+    \caption{\textbf{Control Result: Action-Constrained Random Network.} 
+    Analysis of \textbf{10,000} ``Pseudo-Neural Limit Cycles'' generated from a random RNN constrained to output correct actions. 
+    \textbf{(Bottom Plot)} The canonical correlation spectrum drops precipitously after the 3rd dimension, indicating minimal structural depth beyond basic action coding. 
+    \textbf{(Scatter Plots)} Projections of the first 6 Canonical Modes (CM0--CM5). Even though the network outputs the correct actions, the neural geometry (visualized with a random distinct color map) appears as a disordered distribution with no topological similarity to the behavioral structure. This confirms that action-matching alone is insufficient to produce the high-dimensional isometry observed in trained agents.}
+    \label{fig:control_comparison_random}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/cca_Maze-ES-GRU.pdf}
+    \caption{\textbf{Experimental Result: Fully Trained Maze-ES-GRU Agent.} 
+    Analysis of \textbf{10,000} actual neural limit cycles sampled from the optimized agent.
+    \textbf{(Bottom Plot)} High canonical correlations persist for more than 10 dimensions, suggesting a rich, high-dimensional shared geometry.
+    \textbf{(Scatter Plots)} The neural projections (CM0--CM5) exhibit clear, coherent geometric patterns that mirror the behavioral manifold. Unlike the random control, the learned dynamics organize the state space into a structured coordinate system.}
+    \label{fig:control_comparison_gru}
+\end{figure*}sist for more than 10 dimensions, suggesting a rich, high-dimensional shared geometry.
+    \textbf{(Scatter Plots)} The neural projections (CM0--CM5) exhibit clear, coherent geometric patterns that mirror the behavioral manifold. Unlike the random control, the learned dynamics organize the state space into a structured coordinate system.}
+    \label{fig:control_comparison_gru}
+\end{figure*}

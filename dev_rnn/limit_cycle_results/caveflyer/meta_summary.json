@@ -1,0 +1,44 @@
+{
+  "env_name": "caveflyer",
+  "mode": "meta_episode",
+  "total_tasks": 20,
+  "tasks_with_cycle": 18,
+  "quality_distribution": {
+    "high_quality": 18,
+    "no_cycle": 2
+  },
+  "avg_periodicity_score": 0.18646761150145424,
+  "avg_total_steps": 1000.0,
+  "best_tasks": [
+    {
+      "seed": 0,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 2,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 4,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 6,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 7,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    }
+  ]
+}

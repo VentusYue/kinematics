@@ -251,8 +251,8 @@ parser.add_argument(
     "--recurrent_type",
     type=str,
     default="gru",
-    choices=["gru", "mamba"],
-    help="Recurrent core type for PPO recurrent policy.",
+    choices=["gru", "mamba", "rnn"],
+    help="Recurrent core type for PPO recurrent policy (gru|rnn|mamba).",
 )
 
 # ---- mamba hyperparams (only used when --recurrent_type=mamba) ----

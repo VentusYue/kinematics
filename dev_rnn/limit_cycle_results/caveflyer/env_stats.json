@@ -1,0 +1,63 @@
+{
+  "env_name": "caveflyer",
+  "max_steps_per_seed": 1000,
+  "num_seeds_screened": 20,
+  "seeds_with_cycles": 18,
+  "episode_length": {
+    "min": 1,
+    "max": 1000,
+    "mean": 20.104338842975206,
+    "std": 52.94420950413195,
+    "median": 6.0,
+    "p10": 1.0,
+    "p90": 45.0,
+    "total_episodes": 968
+  },
+  "loops_per_seed": {
+    "min": 1,
+    "max": 250,
+    "mean": 48.4
+  },
+  "combined_score": {
+    "min": 0.4255444061756134,
+    "max": Infinity,
+    "mean": Infinity
+  },
+  "top_5_seeds": [
+    {
+      "seed": 0,
+      "num_loops": 76,
+      "episode_len_mean": 13.0,
+      "combined_score": 0.4255444061756134,
+      "is_cycle": true
+    },
+    {
+      "seed": 6,
+      "num_loops": 50,
+      "episode_len_mean": 20.0,
+      "combined_score": 0.4527749288082123,
+      "is_cycle": true
+    },
+    {
+      "seed": 19,
+      "num_loops": 58,
+      "episode_len_mean": 17.120689655172413,
+      "combined_score": 0.9584193339638787,
+      "is_cycle": true
+    },
+    {
+      "seed": 18,
+      "num_loops": 29,
+      "episode_len_mean": 34.0,
+      "combined_score": 1.0138624808192254,
+      "is_cycle": true
+    },
+    {
+      "seed": 2,
+      "num_loops": 29,
+      "episode_len_mean": 34.10344827586207,
+      "combined_score": 1.502174470572316,
+      "is_cycle": true
+    }
+  ]
+}

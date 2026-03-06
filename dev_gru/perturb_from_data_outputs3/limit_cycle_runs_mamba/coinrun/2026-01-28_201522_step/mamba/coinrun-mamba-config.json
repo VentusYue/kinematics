@@ -1,0 +1,21 @@
+{
+  "env_name": "coinrun",
+  "arch_name": "mamba",
+  "base_color": "#F18F01",
+  "ckpt_path": "/root/logs/ppo/meta-rl-coinrun-mamba-easy-step1024-n1k-trial10-gpu1-test-version=lr2e4/model_step_121372672.tar",
+  "T_total": 1000,
+  "loops": 10,
+  "laps": [
+    3,
+    8
+  ],
+  "n_variants": 3,
+  "sigma_mult": 2.0,
+  "seeds": [
+    61,
+    39,
+    374,
+    13,
+    307
+  ]
+}

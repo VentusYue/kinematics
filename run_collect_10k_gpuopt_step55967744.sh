@@ -1,8 +1,12 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Route Collection (Optimized with Filtering) - 10k tasks
 #
-# Based on: /root/backup/kinematics/run_collect.sh
+# Based on: ${KIN_ROOT}/run_collect.sh
 # Updated for:
 # - New checkpoint: meta-rl-maze-easy-n10k-trial10-dense-gpu-opt/model_step_55967744.tar
 # - Collect 10,000 successful trajectories
@@ -17,7 +21,7 @@ set -e
 
 EXP_NAME="run_random_seeds_10k_gpuopt_step55967744"
 MODEL_CKPT="/root/logs/ppo/meta-rl-maze-easy-n10k-trial10-dense-gpu-opt/model_step_55967744.tar"
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # =============================================================================
 # COLLECTION PARAMETERS
@@ -58,7 +62,7 @@ LOG_FILE="${LOGS_DIR}/collection.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 mkdir -p "${DATA_DIR}" "${LOGS_DIR}"
 

@@ -4,8 +4,6 @@
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
 
-from __future__ import annotations
-
 import os
 from functools import partial
 from typing import Callable, List, Tuple, Union
@@ -13,22 +11,7 @@ from typing import Callable, List, Tuple, Union
 import gym
 import numpy as np
 import torch
-try:
-    import wandb  # type: ignore
-except ModuleNotFoundError:  # pragma: no cover
-    # Make WandB an optional dependency for analysis/collection environments.
-    # Training scripts expect wandb to be installed; this only prevents import-time
-    # failures when users are running analysis utilities without wandb.
-    class _WandbStub:
-        class Video:  # minimal placeholder used by VideoWrapper / VecVideoWrapper
-            def __init__(self, *args, **kwargs):
-                pass
-
-        @staticmethod
-        def log(*args, **kwargs):
-            return None
-
-    wandb = _WandbStub()  # type: ignore
+import wandb
 
 # ---- NumPy 2.0 compatibility shim -----------------------------------------
 # `baselines` (OpenAI baselines) still uses deprecated NumPy aliases like

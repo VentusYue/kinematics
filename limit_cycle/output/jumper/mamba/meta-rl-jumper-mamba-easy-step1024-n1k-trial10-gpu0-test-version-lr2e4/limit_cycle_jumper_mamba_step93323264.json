@@ -1,0 +1,23 @@
+{
+  "model_path": "/root/logs/ppo/meta-rl-jumper-mamba-easy-step1024-n1k-trial10-gpu0-test-version=lr2e4/saved/model_step_93323264.tar",
+  "env_name": "jumper",
+  "distribution_mode": "hard",
+  "num_steps": 2000,
+  "seed": 123,
+  "arch": "large",
+  "recurrent_type": "mamba",
+  "hidden_size": 256,
+  "mamba_d_state": 4,
+  "mamba_d_conv": 4,
+  "mamba_n_layers": 1,
+  "hs_std_mean": 0.22179743647575378,
+  "explained_variance_ratio": [
+    0.5384625792503357,
+    0.1125168427824974,
+    0.08998507261276245
+  ],
+  "output_dir": "output/jumper/mamba/meta-rl-jumper-mamba-easy-step1024-n1k-trial10-gpu0-test-version-lr2e4",
+  "plot_path": "output/jumper/mamba/meta-rl-jumper-mamba-easy-step1024-n1k-trial10-gpu0-test-version-lr2e4/limit_cycle_jumper_mamba_step93323264.png",
+  "data_path": "output/jumper/mamba/meta-rl-jumper-mamba-easy-step1024-n1k-trial10-gpu0-test-version-lr2e4/limit_cycle_jumper_mamba_step93323264.npz",
+  "log_path": "output/jumper/mamba/meta-rl-jumper-mamba-easy-step1024-n1k-trial10-gpu0-test-version-lr2e4/limit_cycle_jumper_mamba_step93323264.log"
+}

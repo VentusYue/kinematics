@@ -1,0 +1,63 @@
+{
+  "env_name": "coinrun",
+  "max_steps_per_seed": 1000,
+  "num_seeds_screened": 20,
+  "seeds_with_cycles": 20,
+  "episode_length": {
+    "min": 19,
+    "max": 120,
+    "mean": 39.65243902439025,
+    "std": 25.503370057603416,
+    "median": 27.0,
+    "p10": 19.0,
+    "p90": 82.0,
+    "total_episodes": 492
+  },
+  "loops_per_seed": {
+    "min": 8,
+    "max": 52,
+    "mean": 24.6
+  },
+  "combined_score": {
+    "min": 0.318396824747324,
+    "max": 3.1628786384500565,
+    "mean": 1.5484270992854143
+  },
+  "top_5_seeds": [
+    {
+      "seed": 4,
+      "num_loops": 47,
+      "episode_len_mean": 21.0,
+      "combined_score": 0.318396824747324,
+      "is_cycle": true
+    },
+    {
+      "seed": 19,
+      "num_loops": 50,
+      "episode_len_mean": 20.0,
+      "combined_score": 0.4700991989672184,
+      "is_cycle": true
+    },
+    {
+      "seed": 14,
+      "num_loops": 52,
+      "episode_len_mean": 19.0,
+      "combined_score": 0.5182801437377929,
+      "is_cycle": true
+    },
+    {
+      "seed": 13,
+      "num_loops": 50,
+      "episode_len_mean": 20.0,
+      "combined_score": 0.521915179118514,
+      "is_cycle": true
+    },
+    {
+      "seed": 10,
+      "num_loops": 43,
+      "episode_len_mean": 23.0,
+      "combined_score": 0.5906144648790359,
+      "is_cycle": true
+    }
+  ]
+}

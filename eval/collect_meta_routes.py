@@ -477,7 +477,28 @@ def select_best_episode(
     return best_idx, diag
 
 
-def build_model(model_ckpt: str, arch: str, hidden_size: int, device: torch.device, env_name: str, use_compile: bool = True):
+def build_model(
+    model_ckpt: str,
+    arch: str,
+    hidden_size: int,
+    device: torch.device,
+    env_name: str,
+    use_compile: bool = True,
+    recurrent_type: str = "gru",
+    mamba_d_state: int = 4,
+    mamba_d_conv: int = 4,
+    mamba_n_layers: int = 1,
+    mamba_dt_min: float = 1e-3,
+    mamba_dt_max: float = 1e-1,
+):
+    """
+    Build recurrent policy model supporting both GRU and Mamba.
+    
+    Returns:
+        actor_critic: The policy model
+        obs_shape: Observation shape (C, H, W)
+        num_actions: Number of discrete actions
+    """
     dummy_env = gym.make(f"procgen:procgen-{env_name}-v0", start_level=0, num_levels=1)
     obs_shape = dummy_env.observation_space.shape
     obs_shape = (3, obs_shape[0], obs_shape[1])
@@ -487,11 +508,27 @@ def build_model(model_ckpt: str, arch: str, hidden_size: int, device: torch.devi
     if arch == "simple":
         actor_critic = SimplePolicy(obs_shape, num_actions)
     else:
+        # Build base_kwargs with recurrent type and Mamba hyperparams
+        base_kwargs = {
+            "recurrent": True,
+            "hidden_size": hidden_size,
+            "recurrent_type": recurrent_type,
+        }
+        # Add Mamba hyperparams (ignored by GRU)
+        if recurrent_type == "mamba":
+            base_kwargs.update({
+                "mamba_d_state": mamba_d_state,
+                "mamba_d_conv": mamba_d_conv,
+                "mamba_n_layers": mamba_n_layers,
+                "mamba_dt_min": mamba_dt_min,
+                "mamba_dt_max": mamba_dt_max,
+            })
+        
         actor_critic = Policy(
             obs_shape,
             num_actions,
             arch=arch,
-            base_kwargs={"recurrent": True, "hidden_size": hidden_size},
+            base_kwargs=base_kwargs,
         )
     actor_critic.to(device)
     checkpoint = torch.load(model_ckpt, map_location=device, weights_only=False)
@@ -502,6 +539,14 @@ def build_model(model_ckpt: str, arch: str, hidden_size: int, device: torch.devi
     else:
         actor_critic.load_state_dict(checkpoint)
     actor_critic.eval()
+    
+    # Log recurrent state info
+    recurrent_state_size = getattr(actor_critic, "recurrent_hidden_state_size", hidden_size)
+    print(f"[model] recurrent_type={recurrent_type}, hidden_size={hidden_size}, "
+          f"recurrent_state_size={recurrent_state_size}")
+    if recurrent_type == "mamba":
+        print(f"[model] Mamba config: d_state={mamba_d_state}, d_conv={mamba_d_conv}, "
+              f"n_layers={mamba_n_layers}")
     
     if use_compile and hasattr(torch, "compile") and device.type == "cuda":
         try:
@@ -516,12 +561,22 @@ def build_model(model_ckpt: str, arch: str, hidden_size: int, device: torch.devi
 class FastInference:
     """Optimized inference wrapper with AMP support."""
     
-    def __init__(self, actor_critic, batch_size: int, hidden_size: int, device: torch.device, use_amp: bool = True):
+    def __init__(self, actor_critic, batch_size: int, recurrent_state_size: int, device: torch.device, use_amp: bool = True):
+        """
+        Args:
+            actor_critic: The policy model
+            batch_size: Number of parallel environments
+            recurrent_state_size: Size of recurrent hidden state (use actor_critic.recurrent_hidden_state_size)
+                                  For GRU: hidden_size
+                                  For Mamba: n_layers * hidden_size * (d_state + d_conv - 1)
+            device: Torch device
+            use_amp: Whether to use automatic mixed precision
+        """
         self.actor_critic = actor_critic
         self.device = device
         self.use_amp = use_amp and device.type == "cuda"
         self.batch_size = batch_size
-        self.hidden_size = hidden_size
+        self.recurrent_state_size = recurrent_state_size
     
     @torch.inference_mode()
     def act_batched(
@@ -537,6 +592,7 @@ class FastInference:
                 _, actions, _, rnn_hxs_new = self.actor_critic.act(
                     obs, rnn_hxs, masks, deterministic=deterministic
                 )
+            # Ensure state is float32 (important for Mamba state consistency)
             rnn_hxs_new = rnn_hxs_new.float()
         else:
             _, actions, _, rnn_hxs_new = self.actor_critic.act(
@@ -566,12 +622,18 @@ def run_batch_collection(
     device: torch.device,
     obs_shape: Tuple[int, ...],
     fast_inf: FastInference,
+    recurrent_state_size: int,
 ) -> Tuple[List[Tuple[int, List[Dict], bool]], Dict]:
     """
     Run collection for a batch with SPEED OPTIMIZATIONS:
     1. Early batch completion - don't wait for slowest 10%
     2. Early failure detection - abort tasks with no success after adapt phase
     3. Per-task timeout - total steps limit per task
+    
+    Args:
+        recurrent_state_size: Size of recurrent hidden state (from actor_critic.recurrent_hidden_state_size)
+                              For GRU: hidden_size
+                              For Mamba: n_layers * hidden_size * (d_state + d_conv - 1)
     """
     batch_size = len(batch_seeds)
     total_episodes = args.adapt_episodes + args.record_episodes
@@ -591,8 +653,10 @@ def run_batch_collection(
         "timed_out": 0,
     }
     
-    # Initialize RNN hidden state
-    rnn_hxs = torch.zeros(batch_size, args.hidden_size, device=device)
+    # Initialize RNN hidden state using actual recurrent state size
+    # For GRU: hidden_size
+    # For Mamba: n_layers * hidden_size * (d_state + d_conv - 1)
+    rnn_hxs = torch.zeros(batch_size, recurrent_state_size, device=device)
     masks = torch.zeros(batch_size, 1, device=device)
     masks_ones = torch.ones(batch_size, 1, device=device)
     
@@ -874,6 +938,21 @@ def main():
     p.add_argument("--hidden_size", type=int, default=256)
     p.add_argument("--device", type=str, default="cuda:0")
 
+    # Recurrent type: "gru" (default), "rnn", or "mamba"
+    p.add_argument(
+        "--recurrent_type",
+        type=str,
+        default="gru",
+        choices=["gru", "rnn", "mamba"],
+        help="Type of recurrent core: 'gru', 'rnn', or 'mamba'",
+    )
+    # Mamba hyperparameters (only used when recurrent_type == "mamba")
+    p.add_argument("--mamba_d_state", type=int, default=4, help="Mamba SSM state dimension")
+    p.add_argument("--mamba_d_conv", type=int, default=4, help="Mamba depthwise conv kernel size")
+    p.add_argument("--mamba_n_layers", type=int, default=1, help="Number of Mamba layers")
+    p.add_argument("--mamba_dt_min", type=float, default=1e-3, help="Mamba dt_min")
+    p.add_argument("--mamba_dt_max", type=float, default=1e-1, help="Mamba dt_max")
+
     # Meta-RL schedule
     p.add_argument("--adapt_episodes", type=int, default=5)
     p.add_argument("--record_episodes", type=int, default=2)
@@ -892,7 +971,7 @@ def main():
 
     # SPEED OPTIMIZATION params
     p.add_argument("--batch_completion_threshold", type=float, default=0.9, 
-                   help="Complete batch when this fraction done (0.9 = don't wait for slowest 10%)")
+                   help="Complete batch when this fraction done (0.9 = don't wait for slowest 10 pct)")
     p.add_argument("--task_timeout", type=int, default=0, 
                    help="Max total steps per task (0 = max_steps * total_episodes)")
     p.add_argument("--early_abort", type=int, default=1,
@@ -1008,6 +1087,14 @@ def main():
     print(f"Batch size: {args.num_processes}")
     print(f"Require success: {bool(args.require_success)}")
     print(f"Max seed attempts: {args.max_seed_attempts}")
+    print(f"\nModel config:")
+    print(f"  Arch: {args.arch}")
+    print(f"  Hidden size: {args.hidden_size}")
+    print(f"  Recurrent type: {args.recurrent_type}")
+    if args.recurrent_type == "mamba":
+        print(f"  Mamba d_state: {args.mamba_d_state}")
+        print(f"  Mamba d_conv: {args.mamba_d_conv}")
+        print(f"  Mamba n_layers: {args.mamba_n_layers}")
     print(f"\nSpeed optimizations:")
     print(f"  Batch completion threshold: {args.batch_completion_threshold:.0%}")
     print(f"  Task timeout: {args.task_timeout} steps")
@@ -1016,16 +1103,29 @@ def main():
 
     actor_critic, obs_shape, num_actions = build_model(
         args.model_ckpt, args.arch, args.hidden_size, device, args.env_name,
-        use_compile=bool(args.use_compile)
+        use_compile=bool(args.use_compile),
+        recurrent_type=args.recurrent_type,
+        mamba_d_state=args.mamba_d_state,
+        mamba_d_conv=args.mamba_d_conv,
+        mamba_n_layers=args.mamba_n_layers,
+        mamba_dt_min=args.mamba_dt_min,
+        mamba_dt_max=args.mamba_dt_max,
     )
+    
+    # Get the actual recurrent state size (critical for Mamba vs GRU)
+    # GRU: hidden_size
+    # Mamba: n_layers * hidden_size * (d_state + d_conv - 1)
+    recurrent_state_size = getattr(actor_critic, "recurrent_hidden_state_size", args.hidden_size)
+    print(f"[model] Using recurrent_state_size={recurrent_state_size} for hidden state tensors")
 
     # Warmup
     if args.use_compile and hasattr(torch, "compile") and device.type == "cuda":
-        print("[warmup] Running torch.compile warmup...")
+        print(f"[warmup] Running torch.compile warmup (batch_size={args.num_processes})...")
         with torch.inference_mode():
-            dummy_obs = torch.zeros(1, *obs_shape, device=device)
-            dummy_hxs = torch.zeros(1, args.hidden_size, device=device)
-            dummy_masks = torch.ones(1, 1, device=device)
+            # Use actual batch size to avoid recompilation during run
+            dummy_obs = torch.zeros(args.num_processes, *obs_shape, device=device)
+            dummy_hxs = torch.zeros(args.num_processes, recurrent_state_size, device=device)
+            dummy_masks = torch.ones(args.num_processes, 1, device=device)
             for _ in range(3):
                 actor_critic.act(dummy_obs, dummy_hxs, dummy_masks, deterministic=True)
             torch.cuda.synchronize()
@@ -1111,13 +1211,14 @@ def main():
         
         # Create inference wrapper
         fast_inf = FastInference(
-            actor_critic, batch_size, args.hidden_size, device,
+            actor_critic, batch_size, recurrent_state_size, device,
             use_amp=bool(args.use_amp)
         )
         
         # Run collection
         results, stats = run_batch_collection(
-            envs, actor_critic, batch_seeds, args, device, obs_shape, fast_inf
+            envs, actor_critic, batch_seeds, args, device, obs_shape, fast_inf,
+            recurrent_state_size=recurrent_state_size,
         )
         
         envs.close()
@@ -1286,6 +1387,14 @@ def main():
                 num_processes=args.num_processes,
                 arch=args.arch,
                 hidden_size=args.hidden_size,
+                recurrent_type=args.recurrent_type,
+                recurrent_state_size=recurrent_state_size,
+                # Mamba hyperparams (only relevant if recurrent_type == "mamba")
+                mamba_d_state=args.mamba_d_state,
+                mamba_d_conv=args.mamba_d_conv,
+                mamba_n_layers=args.mamba_n_layers,
+                mamba_dt_min=args.mamba_dt_min,
+                mamba_dt_max=args.mamba_dt_max,
                 adapt_episodes=args.adapt_episodes,
                 record_episodes=args.record_episodes,
                 min_len=args.min_len,

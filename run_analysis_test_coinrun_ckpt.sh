@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Test: Analysis Pipeline with Partial Routes from Checkpoint
 #
@@ -19,6 +23,7 @@ set -e
 # =============================================================================
 
 SKIP_EXPORT=false
+QUICK=false
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -26,11 +31,16 @@ while [[ $# -gt 0 ]]; do
             SKIP_EXPORT=true
             shift
             ;;
+        --quick)
+            QUICK=true
+            shift
+            ;;
         -h|--help)
             echo "Usage: $0 [OPTIONS]"
             echo ""
             echo "Options:"
             echo "  --skip-export   Skip checkpoint export, use existing routes_partial.npz"
+            echo "  --quick         Run a minimal fast test profile (CPU, smaller PKD)"
             echo "  -h, --help      Show this help message"
             exit 0
             ;;
@@ -49,7 +59,7 @@ EXP_NAME="test_coinrun_ckpt"
 
 MODEL_CKPT="/root/logs/ppo/meta-rl-coinrun-easy-step1024-n1k-trial10-gpu0=lr2e4/saved/model_step_100007936.tar"
 
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # Analysis experiment name
 ANALYSIS_EXP_NAME="${EXP_NAME}_analysis"
@@ -88,13 +98,39 @@ SEED=42                 # Random seed
 MIN_LENGTH="5"          # Minimum sequence length
 MAX_LENGTH="256"        # Maximum sequence length
 
+if [ "${QUICK}" = true ]; then
+    EXP_NAME="test_coinrun_ckpt_quick"
+    ANALYSIS_EXP_NAME="${EXP_NAME}_analysis"
+    DEVICE="cpu"
+    NUM_H0=1
+    WARMUP_PERIODS=1
+    SAMPLE_PERIODS=1
+    AC_MATCH_THRESH=0.6
+    MIN_LENGTH="5"
+    MAX_LENGTH="100"
+fi
+
+# Recompute derived paths after optional QUICK overrides
+EXP_DIR="${BASE_OUT_DIR}/${EXP_NAME}"
+DATA_DIR="${EXP_DIR}/data"
+CKPT_DIR="${DATA_DIR}/ckpt"
+ROUTES_PARTIAL_NPZ="${DATA_DIR}/routes_partial.npz"
+
+ANALYSIS_EXP_DIR="${BASE_OUT_DIR}/${ANALYSIS_EXP_NAME}"
+ANALYSIS_DATA_DIR="${ANALYSIS_EXP_DIR}/data"
+ANALYSIS_FIGURES_DIR="${ANALYSIS_EXP_DIR}/figures"
+ANALYSIS_LOGS_DIR="${ANALYSIS_EXP_DIR}/logs"
+
+CYCLES_NPZ="${ANALYSIS_DATA_DIR}/pkd_cycles.npz"
+LOG_FILE="${ANALYSIS_LOGS_DIR}/analysis.log"
+
 # =============================================================================
 # ENVIRONMENT SETUP
 # =============================================================================
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 mkdir -p "${ANALYSIS_DATA_DIR}" "${ANALYSIS_FIGURES_DIR}" "${ANALYSIS_LOGS_DIR}"
 

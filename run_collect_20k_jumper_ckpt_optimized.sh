@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Route Collection (Jumper) with Checkpointing - OPTIMIZED collector
 #
@@ -48,7 +52,7 @@ EXP_NAME="run_20k_jumper_ckpt_optimized_step199622656"
 # From: /root/logs/ppo/meta-rl-jumper-easy-step1024-n1k-trial10-gpu1=lr2e4/saved/
 MODEL_CKPT="/root/logs/ppo/meta-rl-jumper-easy-step1024-n1k-trial10-gpu1=lr2e4/saved/model_step_199622656.tar"
 
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # =============================================================================
 # COLLECTION PARAMETERS
@@ -100,7 +104,7 @@ LOG_FILE="${LOGS_DIR}/collection.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 # Handle --fresh option
 if [ "${FRESH_START}" = true ] && [ -d "${CKPT_DIR}" ]; then

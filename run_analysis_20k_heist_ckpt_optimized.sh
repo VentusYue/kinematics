@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Behavior-Neural Alignment Analysis Pipeline (Heist 20k collection)
 #
@@ -66,7 +70,7 @@ EXP_NAME="run_20k_heist_ckpt_optimized_analysis_step066060288"
 MODEL_CKPT="/root/logs/ppo/meta-rl-heist-easy-step1024-n1k-trial10-gpu0=lr2e4/saved/model_step_66060288.tar"
 
 # Base output directory
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # Device
 DEVICE="cuda:0"
@@ -133,7 +137,7 @@ LOG_FILE="${LOGS_DIR}/analysis.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 mkdir -p "${DATA_DIR}" "${FIGURES_DIR}" "${LOGS_DIR}"
 

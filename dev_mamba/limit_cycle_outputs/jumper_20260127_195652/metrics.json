@@ -1,0 +1,362 @@
+[
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.15472562611103058,
+    "hidden_norm_mean": 55.10752487182617,
+    "num_episodes": 5000,
+    "episode_length_mean": 1.0,
+    "episode_length_std": 0.0,
+    "episode_length_min": 1,
+    "episode_length_max": 1,
+    "closure_score": 0.0010003001502227405,
+    "estimated_period_pc1": 10,
+    "pc1_range": [
+      -4.095500946044922,
+      22.91705894470215
+    ],
+    "pc2_range": [
+      -12.358468055725098,
+      -2.401209831237793
+    ],
+    "pc3_range": [
+      -0.591921329498291,
+      11.426802635192871
+    ],
+    "seed": 0
+  },
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.37671035528182983,
+    "hidden_norm_mean": 51.50174331665039,
+    "num_episodes": 133,
+    "episode_length_mean": 37.4812030075188,
+    "episode_length_std": 4.501631289550336,
+    "episode_length_min": 33,
+    "episode_length_max": 43,
+    "closure_score": 0.0007710176862351206,
+    "estimated_period_pc1": 34,
+    "pc1_range": [
+      -19.755577087402344,
+      20.002073287963867
+    ],
+    "pc2_range": [
+      -11.209732055664062,
+      18.809104919433594
+    ],
+    "pc3_range": [
+      -9.80966854095459,
+      16.280059814453125
+    ],
+    "seed": 10
+  },
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.33999061584472656,
+    "hidden_norm_mean": 53.54912567138672,
+    "num_episodes": 151,
+    "episode_length_mean": 33.0,
+    "episode_length_std": 0.0,
+    "episode_length_min": 33,
+    "episode_length_max": 33,
+    "closure_score": 0.0014009200473468143,
+    "estimated_period_pc1": 33,
+    "pc1_range": [
+      -16.237878799438477,
+      22.329492568969727
+    ],
+    "pc2_range": [
+      -14.069499969482422,
+      12.165722846984863
+    ],
+    "pc3_range": [
+      -5.646219253540039,
+      21.563541412353516
+    ],
+    "seed": 20
+  },
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.4362710118293762,
+    "hidden_norm_mean": 51.260719299316406,
+    "num_episodes": 55,
+    "episode_length_mean": 90.30909090909091,
+    "episode_length_std": 3.741038879887035,
+    "episode_length_min": 89,
+    "episode_length_max": 101,
+    "closure_score": 0.0005681331787822161,
+    "estimated_period_pc1": 89,
+    "pc1_range": [
+      -30.356449127197266,
+      23.129995346069336
+    ],
+    "pc2_range": [
+      -13.373764991760254,
+      15.890315055847168
+    ],
+    "pc3_range": [
+      -8.0397367477417,
+      17.348297119140625
+    ],
+    "seed": 30
+  },
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.3438795208930969,
+    "hidden_norm_mean": 54.357025146484375,
+    "num_episodes": 164,
+    "episode_length_mean": 30.414634146341463,
+    "episode_length_std": 1.2192682682878035,
+    "episode_length_min": 30,
+    "episode_length_max": 34,
+    "closure_score": 0.001031280223152626,
+    "estimated_period_pc1": 15,
+    "pc1_range": [
+      -14.367252349853516,
+      23.95338249206543
+    ],
+    "pc2_range": [
+      -11.670354843139648,
+      25.99905776977539
+    ],
+    "pc3_range": [
+      -10.644915580749512,
+      1.881591796875
+    ],
+    "seed": 40
+  },
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.32885608077049255,
+    "hidden_norm_mean": 54.01908874511719,
+    "num_episodes": 185,
+    "episode_length_mean": 27.0,
+    "episode_length_std": 0.9064334623245226,
+    "episode_length_min": 25,
+    "episode_length_max": 29,
+    "closure_score": 0.0008776339051431686,
+    "estimated_period_pc1": 27,
+    "pc1_range": [
+      -15.04375171661377,
+      19.027360916137695
+    ],
+    "pc2_range": [
+      -7.314065933227539,
+      28.090991973876953
+    ],
+    "pc3_range": [
+      -17.438785552978516,
+      7.635350227355957
+    ],
+    "seed": 50
+  },
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.3289414346218109,
+    "hidden_norm_mean": 49.42766189575195,
+    "num_episodes": 277,
+    "episode_length_mean": 18.0,
+    "episode_length_std": 0.0,
+    "episode_length_min": 18,
+    "episode_length_max": 18,
+    "closure_score": 0.0006569726784369044,
+    "estimated_period_pc1": 18,
+    "pc1_range": [
+      -13.653809547424316,
+      19.327909469604492
+    ],
+    "pc2_range": [
+      -18.39458465576172,
+      8.054640769958496
+    ],
+    "pc3_range": [
+      -5.270443916320801,
+      16.1866455078125
+    ],
+    "seed": 60
+  },
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.3341664969921112,
+    "hidden_norm_mean": 56.766204833984375,
+    "num_episodes": 463,
+    "episode_length_mean": 10.796976241900648,
+    "episode_length_std": 0.4022500612138771,
+    "episode_length_min": 10,
+    "episode_length_max": 11,
+    "closure_score": 0.0006362345162124351,
+    "estimated_period_pc1": 11,
+    "pc1_range": [
+      -13.868768692016602,
+      18.474653244018555
+    ],
+    "pc2_range": [
+      -7.946374416351318,
+      27.07049560546875
+    ],
+    "pc3_range": [
+      -18.054462432861328,
+      -9.520367622375488
+    ],
+    "seed": 70
+  },
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.4823499321937561,
+    "hidden_norm_mean": 49.22150802612305,
+    "num_episodes": 116,
+    "episode_length_mean": 42.89655172413793,
+    "episode_length_std": 0.30454347814923605,
+    "episode_length_min": 42,
+    "episode_length_max": 43,
+    "closure_score": 0.0009359464496544716,
+    "estimated_period_pc1": 43,
+    "pc1_range": [
+      -33.91790008544922,
+      19.9465389251709
+    ],
+    "pc2_range": [
+      -21.176788330078125,
+      8.473052024841309
+    ],
+    "pc3_range": [
+      -9.508761405944824,
+      12.744980812072754
+    ],
+    "seed": 80
+  },
+  {
+    "num_steps": 5000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.2302607297897339,
+      0.14199085533618927,
+      0.11633910983800888
+    ],
+    "pca_cumulative_variance": [
+      0.2302607297897339,
+      0.37225157022476196,
+      0.48859068751335144
+    ],
+    "hidden_std_mean": 0.25326302647590637,
+    "hidden_norm_mean": 42.16707992553711,
+    "num_episodes": 5,
+    "episode_length_mean": 1000.0,
+    "episode_length_std": 0.0,
+    "episode_length_min": 1000,
+    "episode_length_max": 1000,
+    "closure_score": 0.000335768310924059,
+    "estimated_period_pc1": 19,
+    "pc1_range": [
+      -23.0341739654541,
+      -10.24081039428711
+    ],
+    "pc2_range": [
+      -21.552082061767578,
+      -5.131750106811523
+    ],
+    "pc3_range": [
+      -12.818232536315918,
+      0.05809974670410156
+    ],
+    "seed": 90
+  }
+]

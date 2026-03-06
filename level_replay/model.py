@@ -339,6 +339,16 @@ class NNBase(nn.Module):
                         nn.init.orthogonal_(param)
                 self._recurrent_hidden_state_size = hidden_size
 
+            elif self._recurrent_type == "rnn":
+                # Vanilla RNN (tanh). Kept separate from GRU to avoid changing GRU behavior.
+                self.rnn = nn.RNN(recurrent_input_size, hidden_size, nonlinearity="tanh")
+                for name, param in self.rnn.named_parameters():
+                    if "bias" in name:
+                        nn.init.constant_(param, 0)
+                    elif "weight" in name:
+                        nn.init.orthogonal_(param)
+                self._recurrent_hidden_state_size = hidden_size
+
             elif self._recurrent_type == "mamba":
                 # If the input size differs (e.g. MLPBase), project into d_model.
                 self.mamba_in_proj = None
@@ -360,7 +370,9 @@ class NNBase(nn.Module):
                 self._recurrent_hidden_state_size = self.mamba.state_size
 
             else:
-                raise ValueError(f"Unknown recurrent_type={self._recurrent_type!r}. Use 'gru' or 'mamba'.")
+                raise ValueError(
+                    f"Unknown recurrent_type={self._recurrent_type!r}. Use 'gru', 'rnn' or 'mamba'."
+                )
 
     @property
     def is_recurrent(self):
@@ -428,6 +440,56 @@ class NNBase(nn.Module):
 
         return x, hxs
 
+    # ---- Vanilla RNN path (new) ----
+    def _forward_rnn(self, x, hxs, masks):
+        """
+        Same masking/reset contract as _forward_gru, but for nn.RNN (tanh).
+        """
+        if x.size(0) == hxs.size(0):
+            x, hxs = self.rnn(x.unsqueeze(0), (hxs * masks).unsqueeze(0))
+            x = x.squeeze(0)
+            hxs = hxs.squeeze(0)
+        else:
+            # x is a (T, N, -1) tensor that has been flattened to (T * N, -1)
+            N = hxs.size(0)
+            T = int(x.size(0) / N)
+
+            # unflatten
+            x = x.view(T, N, x.size(1))
+
+            # Same deal with masks
+            masks = masks.view(T, N)
+
+            # Identify sequence boundaries where any agent resets (mask == 0).
+            has_zeros = (masks[1:] == 0.0).any(dim=-1).nonzero().squeeze().cpu()
+
+            # +1 to correct the masks[1:]
+            if has_zeros.dim() == 0:
+                has_zeros = [has_zeros.item() + 1]
+            else:
+                has_zeros = (has_zeros + 1).numpy().tolist()
+
+            # add t=0 and t=T to the list
+            has_zeros = [0] + has_zeros + [T]
+
+            hxs = hxs.unsqueeze(0)
+            outputs = []
+            for i in range(len(has_zeros) - 1):
+                start_idx = has_zeros[i]
+                end_idx = has_zeros[i + 1]
+
+                rnn_scores, hxs = self.rnn(
+                    x[start_idx:end_idx],
+                    hxs * masks[start_idx].view(1, -1, 1),
+                )
+                outputs.append(rnn_scores)
+
+            x = torch.cat(outputs, dim=0)
+            x = x.view(T * N, -1)
+            hxs = hxs.squeeze(0)
+
+        return x, hxs
+
     # ---- Mamba path (new) ----
     def _forward_mamba(self, x, hxs, masks):
         """
@@ -467,6 +529,8 @@ class NNBase(nn.Module):
             return x, hxs
         if self._recurrent_type == "gru":
             return self._forward_gru(x, hxs, masks)
+        if self._recurrent_type == "rnn":
+            return self._forward_rnn(x, hxs, masks)
         if self._recurrent_type == "mamba":
             return self._forward_mamba(x, hxs, masks)
         raise RuntimeError(f"Invalid recurrent_type={self._recurrent_type!r}")

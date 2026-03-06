@@ -1,0 +1,63 @@
+{
+  "env_name": "jumper",
+  "max_steps_per_seed": 1000,
+  "num_seeds_screened": 20,
+  "seeds_with_cycles": 13,
+  "episode_length": {
+    "min": 1,
+    "max": 46,
+    "mean": 2.557897442488112,
+    "std": 5.668124914514855,
+    "median": 1.0,
+    "p10": 1.0,
+    "p90": 8.0,
+    "total_episodes": 7781
+  },
+  "loops_per_seed": {
+    "min": 22,
+    "max": 1000,
+    "mean": 389.05
+  },
+  "combined_score": {
+    "min": 0.2543027333915234,
+    "max": Infinity,
+    "mean": Infinity
+  },
+  "top_5_seeds": [
+    {
+      "seed": 18,
+      "num_loops": 100,
+      "episode_len_mean": 10.0,
+      "combined_score": 0.2543027333915234,
+      "is_cycle": true
+    },
+    {
+      "seed": 19,
+      "num_loops": 76,
+      "episode_len_mean": 13.0,
+      "combined_score": 0.3589418199658394,
+      "is_cycle": true
+    },
+    {
+      "seed": 4,
+      "num_loops": 100,
+      "episode_len_mean": 10.0,
+      "combined_score": 0.37784733563661577,
+      "is_cycle": true
+    },
+    {
+      "seed": 12,
+      "num_loops": 62,
+      "episode_len_mean": 16.0,
+      "combined_score": 0.44277589946985246,
+      "is_cycle": true
+    },
+    {
+      "seed": 14,
+      "num_loops": 83,
+      "episode_len_mean": 12.0,
+      "combined_score": 0.574433662891388,
+      "is_cycle": true
+    }
+  ]
+}

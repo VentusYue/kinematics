@@ -1,0 +1,44 @@
+{
+  "env_name": "jumper",
+  "mode": "meta_episode",
+  "total_tasks": 20,
+  "tasks_with_cycle": 13,
+  "quality_distribution": {
+    "fixed_point": 7,
+    "high_quality": 13
+  },
+  "avg_periodicity_score": 5.7824345770918636e-08,
+  "avg_total_steps": 1000.0,
+  "best_tasks": [
+    {
+      "seed": 4,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 6,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 12,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 13,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 14,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    }
+  ]
+}

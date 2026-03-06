@@ -1,0 +1,21 @@
+{
+  "env_name": "coinrun",
+  "arch_name": "rnn",
+  "base_color": "#A23B72",
+  "ckpt_path": "/root/logs/ppo/meta-rl-coinrun-rnn-easy-step1024-n1k-trial10-gpu1-lr2e4/model_step_193331200.tar",
+  "T_total": 1000,
+  "loops": 10,
+  "laps": [
+    3,
+    8
+  ],
+  "n_variants": 3,
+  "sigma_mult": 2.0,
+  "seeds": [
+    39,
+    61,
+    374,
+    13,
+    80
+  ]
+}

@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Route Collection (Maze) with Checkpointing - OPTIMIZED collector
 #
@@ -51,7 +55,7 @@ done
 
 EXP_NAME="run_optimized_100k_maze_collect"
 MODEL_CKPT="/root/logs/ppo/meta-rl-maze-easy-n10k-trial10-dense-gpu-opt/model_step_170196992.tar"
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # =============================================================================
 # COLLECTION PARAMETERS
@@ -100,7 +104,7 @@ LOG_FILE="${LOGS_DIR}/collection.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 if [ "${FRESH_START}" = true ] && [ -d "${CKPT_DIR}" ]; then
     echo "[WARNING] Deleting existing checkpoint: ${CKPT_DIR}"

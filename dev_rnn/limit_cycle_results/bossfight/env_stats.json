@@ -1,0 +1,63 @@
+{
+  "env_name": "bossfight",
+  "max_steps_per_seed": 1000,
+  "num_seeds_screened": 20,
+  "seeds_with_cycles": 5,
+  "episode_length": {
+    "min": 63,
+    "max": 1000,
+    "mean": 268.55,
+    "std": 204.59133453464412,
+    "median": 215.0,
+    "p10": 63.0,
+    "p90": 494.6000000000001,
+    "total_episodes": 60
+  },
+  "loops_per_seed": {
+    "min": 0,
+    "max": 15,
+    "mean": 2.95
+  },
+  "combined_score": {
+    "min": 1.785428719818592,
+    "max": Infinity,
+    "mean": Infinity
+  },
+  "top_5_seeds": [
+    {
+      "seed": 1,
+      "num_loops": 15,
+      "episode_len_mean": 63.0,
+      "combined_score": 1.785428719818592,
+      "is_cycle": true
+    },
+    {
+      "seed": 3,
+      "num_loops": 8,
+      "episode_len_mean": 113.0,
+      "combined_score": 3.3850841784477237,
+      "is_cycle": true
+    },
+    {
+      "seed": 11,
+      "num_loops": 5,
+      "episode_len_mean": 186.0,
+      "combined_score": 4.5575841566920285,
+      "is_cycle": true
+    },
+    {
+      "seed": 18,
+      "num_loops": 4,
+      "episode_len_mean": 215.0,
+      "combined_score": 5.349049333333968,
+      "is_cycle": true
+    },
+    {
+      "seed": 8,
+      "num_loops": 3,
+      "episode_len_mean": 262.0,
+      "combined_score": 6.961779623776675,
+      "is_cycle": true
+    }
+  ]
+}

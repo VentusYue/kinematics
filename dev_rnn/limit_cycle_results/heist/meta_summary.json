@@ -1,0 +1,43 @@
+{
+  "env_name": "heist",
+  "mode": "meta_episode",
+  "total_tasks": 20,
+  "tasks_with_cycle": 20,
+  "quality_distribution": {
+    "high_quality": 20
+  },
+  "avg_periodicity_score": 0.0,
+  "avg_total_steps": 1000.0,
+  "best_tasks": [
+    {
+      "seed": 0,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 1,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 2,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 3,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    },
+    {
+      "seed": 4,
+      "score": 0.0,
+      "quality": "high_quality",
+      "steps": 1000
+    }
+  ]
+}

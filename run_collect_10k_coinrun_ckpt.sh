@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Route Collection (CoinRun) with Checkpointing
 #
@@ -49,7 +53,7 @@ EXP_NAME="run_10k_coinrun_ckpt"
 
 MODEL_CKPT="/root/logs/ppo/meta-rl-coinrun-easy-step1024-n1k-trial10-gpu0=lr2e4/saved/model_step_132775936.tar"
 
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # =============================================================================
 # COLLECTION PARAMETERS
@@ -94,7 +98,7 @@ LOG_FILE="${LOGS_DIR}/collection.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 # Handle --fresh option
 if [ "${FRESH_START}" = true ] && [ -d "${CKPT_DIR}" ]; then

@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Behavior-Neural Alignment Analysis Pipeline (10k collection)
 #
@@ -46,7 +50,7 @@ done
 # =============================================================================
 
 # Source routes (from collection output)
-SOURCE_ROUTES="/root/backup/kinematics/experiments/run_random_seeds_10k_gpuopt_step170196992/data/routes.npz"
+SOURCE_ROUTES="${KIN_ROOT}/experiments/run_random_seeds_10k_gpuopt_step170196992/data/routes.npz"
 
 # Output experiment name (analysis outputs go under BASE_OUT_DIR/EXP_NAME/)
 # Picked a new name to avoid collisions with earlier runs and make it obvious
@@ -57,7 +61,7 @@ EXP_NAME="run_random_seeds_10k_gpuopt_step170196992_analysis_v0_ac60_new-5-100-h
 MODEL_CKPT="/root/logs/ppo/meta-rl-maze-easy-n10k-trial10-dense-gpu-opt/model_step_170196992.tar"
 
 # Base output directory
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # Device
 DEVICE="cuda:1"
@@ -117,7 +121,7 @@ LOG_FILE="${LOGS_DIR}/analysis.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 mkdir -p "${DATA_DIR}" "${FIGURES_DIR}" "${LOGS_DIR}"
 

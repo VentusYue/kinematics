@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Route Collection (Optimized with Filtering)
 # 
@@ -17,7 +21,7 @@ set -e
 
 EXP_NAME="run_random_seeds_2k"
 MODEL_CKPT="/root/logs/ppo/meta-rl-maze-dense-long-n1280meta-40gpu1/model.tar"
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # =============================================================================
 # COLLECTION PARAMETERS
@@ -55,7 +59,7 @@ LOG_FILE="${LOGS_DIR}/collection.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 mkdir -p "${DATA_DIR}" "${LOGS_DIR}"
 

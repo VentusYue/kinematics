@@ -1,0 +1,182 @@
+[
+  {
+    "num_steps": 2000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.4808073341846466,
+      0.2245497852563858,
+      0.09067130088806152
+    ],
+    "pca_cumulative_variance": [
+      0.4808073341846466,
+      0.7053571343421936,
+      0.7960284352302551
+    ],
+    "hidden_std_mean": 0.16248154640197754,
+    "hidden_norm_mean": 50.493045806884766,
+    "num_episodes": 4,
+    "episode_length_mean": 500.0,
+    "episode_length_std": 0.0,
+    "episode_length_min": 500,
+    "episode_length_max": 500,
+    "closure_score": 0.007034333952470457,
+    "estimated_period_pc1": 6,
+    "pc1_range": [
+      -1.8525586128234863,
+      13.59744644165039
+    ],
+    "pc2_range": [
+      -16.461193084716797,
+      11.693273544311523
+    ],
+    "pc3_range": [
+      -26.208274841308594,
+      5.43235969543457
+    ],
+    "seed": 0
+  },
+  {
+    "num_steps": 2000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.4808073341846466,
+      0.2245497852563858,
+      0.09067130088806152
+    ],
+    "pca_cumulative_variance": [
+      0.4808073341846466,
+      0.7053571343421936,
+      0.7960284352302551
+    ],
+    "hidden_std_mean": 0.12663160264492035,
+    "hidden_norm_mean": 48.00648880004883,
+    "num_episodes": 1000,
+    "episode_length_mean": 2.0,
+    "episode_length_std": 0.0,
+    "episode_length_min": 2,
+    "episode_length_max": 2,
+    "closure_score": 0.003045926468380533,
+    "estimated_period_pc1": 20,
+    "pc1_range": [
+      -19.863483428955078,
+      -3.7978267669677734
+    ],
+    "pc2_range": [
+      6.404850006103516,
+      9.919442176818848
+    ],
+    "pc3_range": [
+      -28.361892700195312,
+      -1.943380355834961
+    ],
+    "seed": 10
+  },
+  {
+    "num_steps": 2000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.4808073341846466,
+      0.2245497852563858,
+      0.09067130088806152
+    ],
+    "pca_cumulative_variance": [
+      0.4808073341846466,
+      0.7053571343421936,
+      0.7960284352302551
+    ],
+    "hidden_std_mean": 0.05305904895067215,
+    "hidden_norm_mean": 48.112884521484375,
+    "num_episodes": 4,
+    "episode_length_mean": 500.0,
+    "episode_length_std": 0.0,
+    "episode_length_min": 500,
+    "episode_length_max": 500,
+    "closure_score": 0.0667756613605719,
+    "estimated_period_pc1": 10,
+    "pc1_range": [
+      -8.33864688873291,
+      6.129363059997559
+    ],
+    "pc2_range": [
+      -8.967140197753906,
+      9.939263343811035
+    ],
+    "pc3_range": [
+      -24.96662712097168,
+      9.277498245239258
+    ],
+    "seed": 20
+  },
+  {
+    "num_steps": 2000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.4808073341846466,
+      0.2245497852563858,
+      0.09067130088806152
+    ],
+    "pca_cumulative_variance": [
+      0.4808073341846466,
+      0.7053571343421936,
+      0.7960284352302551
+    ],
+    "hidden_std_mean": 0.0975397378206253,
+    "hidden_norm_mean": 49.31684112548828,
+    "num_episodes": 4,
+    "episode_length_mean": 500.0,
+    "episode_length_std": 0.0,
+    "episode_length_min": 500,
+    "episode_length_max": 500,
+    "closure_score": 0.007321246859510973,
+    "estimated_period_pc1": 4,
+    "pc1_range": [
+      -7.632823944091797,
+      6.35501766204834
+    ],
+    "pc2_range": [
+      5.291508674621582,
+      9.942228317260742
+    ],
+    "pc3_range": [
+      -25.92470932006836,
+      10.738862991333008
+    ],
+    "seed": 30
+  },
+  {
+    "num_steps": 2000,
+    "hidden_dim": 1792,
+    "pca_explained_variance": [
+      0.4808073341846466,
+      0.2245497852563858,
+      0.09067130088806152
+    ],
+    "pca_cumulative_variance": [
+      0.4808073341846466,
+      0.7053571343421936,
+      0.7960284352302551
+    ],
+    "hidden_std_mean": 0.11652834713459015,
+    "hidden_norm_mean": 45.5633544921875,
+    "num_episodes": 4,
+    "episode_length_mean": 500.0,
+    "episode_length_std": 0.0,
+    "episode_length_min": 500,
+    "episode_length_max": 500,
+    "closure_score": 0.010486066186924041,
+    "estimated_period_pc1": 6,
+    "pc1_range": [
+      10.211156845092773,
+      22.60602569580078
+    ],
+    "pc2_range": [
+      -3.8889694213867188,
+      15.05075454711914
+    ],
+    "pc3_range": [
+      -24.984195709228516,
+      -0.3608112335205078
+    ],
+    "seed": 40
+  }
+]

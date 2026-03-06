@@ -1,0 +1,30 @@
+{
+  "model_path": "/root/logs/ppo/meta-rl-heist-mamba-easy-step1024-n1k-trial10-gpu1-test-version=lr2e4/saved/model_step_85983232.tar",
+  "env_name": "heist",
+  "task_seeds": [
+    0,
+    10,
+    20,
+    30,
+    40
+  ],
+  "num_steps": 2000,
+  "keep_ratio": 1.0,
+  "meta_trials_per_task": 10,
+  "hidden_size": 256,
+  "recurrent_type": "mamba",
+  "timestamp": "20260127_193525",
+  "pca_explained_variance": [
+    0.4446914494037628,
+    0.18949133157730103,
+    0.16141977906227112
+  ],
+  "episode_length_stats": {
+    "total_episodes": 10,
+    "mean": 1000.0,
+    "std": 0.0,
+    "min": 1000,
+    "max": 1000,
+    "median": 1000.0
+  }
+}

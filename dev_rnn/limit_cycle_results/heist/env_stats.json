@@ -1,0 +1,63 @@
+{
+  "env_name": "heist",
+  "max_steps_per_seed": 1000,
+  "num_seeds_screened": 20,
+  "seeds_with_cycles": 20,
+  "episode_length": {
+    "min": 3,
+    "max": 128,
+    "mean": 20.850267379679146,
+    "std": 21.18028135106628,
+    "median": 14.0,
+    "p10": 3.0,
+    "p90": 53.0,
+    "total_episodes": 935
+  },
+  "loops_per_seed": {
+    "min": 7,
+    "max": 333,
+    "mean": 46.75
+  },
+  "combined_score": {
+    "min": 0.4085487433522939,
+    "max": Infinity,
+    "mean": Infinity
+  },
+  "top_5_seeds": [
+    {
+      "seed": 13,
+      "num_loops": 62,
+      "episode_len_mean": 16.0,
+      "combined_score": 0.4085487433522939,
+      "is_cycle": true
+    },
+    {
+      "seed": 3,
+      "num_loops": 83,
+      "episode_len_mean": 12.0,
+      "combined_score": 0.44961140118539333,
+      "is_cycle": true
+    },
+    {
+      "seed": 4,
+      "num_loops": 71,
+      "episode_len_mean": 14.0,
+      "combined_score": 0.45785467162728316,
+      "is_cycle": true
+    },
+    {
+      "seed": 1,
+      "num_loops": 52,
+      "episode_len_mean": 19.0,
+      "combined_score": 0.4621284725517035,
+      "is_cycle": true
+    },
+    {
+      "seed": 7,
+      "num_loops": 35,
+      "episode_len_mean": 28.0,
+      "combined_score": 0.7383125420659781,
+      "is_cycle": true
+    }
+  ]
+}

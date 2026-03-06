@@ -764,13 +764,17 @@ def main():
     print("-"*40)
     
     # Cycle statistics
+    # For both GRU and Mamba, cycles_hidden[i] is (T, H) where H = recurrent_state_size
+    # GRU: H = hidden_size
+    # Mamba: H = n_layers * hidden_size * (d_state + d_conv - 1)
     cycle_lens = [c.shape[0] for c in cycles_hidden]
-    hidden_dims = [c.shape[1] if c.ndim > 1 else 256 for c in cycles_hidden]
+    # Infer hidden dim from data; fallback to shape[0] for 1D arrays (will reshape later)
+    hidden_dims = [c.shape[1] if c.ndim > 1 else c.shape[0] for c in cycles_hidden]
     hidden_dim0 = int(hidden_dims[0])
     print(f"\n[Cycles]")
     print(f"  Number: {num_cycles}")
     print(f"  Lengths: min={min(cycle_lens)}, max={max(cycle_lens)}, mean={np.mean(cycle_lens):.1f}")
-    print(f"  Hidden dim: {hidden_dims[0]}")
+    print(f"  Hidden/state dim: {hidden_dims[0]} (GRU: hidden_size, Mamba: full state)")
     print(f"  Match ratios: min={cycles_match_ratio.min():.3f}, max={cycles_match_ratio.max():.3f}")
     
     # Route XY statistics

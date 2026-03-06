@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Test: Route Collection with Checkpointing (CoinRun)
 #
@@ -9,6 +13,33 @@
 set -e
 
 # =============================================================================
+# COMMAND-LINE ARGUMENTS
+# =============================================================================
+
+QUICK=false
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --quick)
+            QUICK=true
+            shift
+            ;;
+        -h|--help)
+            echo "Usage: $0 [OPTIONS]"
+            echo ""
+            echo "Options:"
+            echo "  --quick        Run a minimal fast test profile (CPU, tiny workload)"
+            echo "  -h, --help     Show this help message"
+            exit 0
+            ;;
+        *)
+            echo "[ERROR] Unknown option: $1"
+            exit 1
+            ;;
+    esac
+done
+
+# =============================================================================
 # CONFIGURATION
 # =============================================================================
 
@@ -16,7 +47,7 @@ EXP_NAME="test_coinrun_ckpt"
 
 MODEL_CKPT="/root/logs/ppo/meta-rl-coinrun-easy-step1024-n1k-trial10-gpu0=lr2e4/saved/model_step_100007936.tar"
 
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # =============================================================================
 # COLLECTION PARAMETERS (small for testing)
@@ -44,6 +75,22 @@ EARLY_ABORT=1                # Abort tasks with no success after adapt phase
 CKPT_SHARD_SIZE=5            # Flush every 5 routes (small for testing)
 CKPT_FLUSH_SECS=10           # Flush every 10 seconds (short for testing)
 
+if [ "${QUICK}" = true ]; then
+    EXP_NAME="test_coinrun_ckpt_quick"
+    NUM_TASKS=2
+    NUM_PROCESSES=1
+    DEVICE="cpu"
+    ADAPT_EPISODES=1
+    RECORD_EPISODES=1
+    MAX_STEPS=20
+    MAX_EP_LEN=20
+    REQUIRE_SUCCESS=0
+    BATCH_COMPLETION=1.0
+    TASK_TIMEOUT=80
+    CKPT_SHARD_SIZE=1
+    CKPT_FLUSH_SECS=1
+fi
+
 # =============================================================================
 # DERIVED PATHS
 # =============================================================================
@@ -61,7 +108,7 @@ LOG_FILE="${LOGS_DIR}/collection.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 mkdir -p "${DATA_DIR}" "${LOGS_DIR}"
 

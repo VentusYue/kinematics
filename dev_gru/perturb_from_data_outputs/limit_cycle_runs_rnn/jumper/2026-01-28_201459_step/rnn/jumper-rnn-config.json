@@ -1,0 +1,21 @@
+{
+  "env_name": "jumper",
+  "arch_name": "rnn",
+  "base_color": "#A23B72",
+  "ckpt_path": "/root/logs/ppo/meta-rl-jumper-rnn-easy-step1024-n1k-trial10-gpu0-lr2e4/model_step_191758336.tar",
+  "T_total": 1000,
+  "loops": 10,
+  "laps": [
+    3,
+    8
+  ],
+  "n_variants": 3,
+  "sigma_mult": 2.0,
+  "seeds": [
+    34,
+    254,
+    374,
+    385,
+    187
+  ]
+}

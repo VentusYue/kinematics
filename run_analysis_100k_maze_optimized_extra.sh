@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Behavior-Neural Alignment Analysis Pipeline (100k Maze) — EXTRA (skip PKD)
 #
@@ -8,7 +12,7 @@
 #   already contains data/pkd_cycles.npz.
 #
 # Source of truth for params: experiment log
-#   /root/backup/kinematics/experiments/run_optimized_100k_maze_collect_analysis/logs/analysis.log
+#   ${KIN_ROOT}/experiments/run_optimized_100k_maze_collect_analysis/logs/analysis.log
 #
 # Usage:
 #   ./run_analysis_100k_maze_optimized_extra.sh          # default: skip PKD
@@ -53,10 +57,10 @@ done
 # CONFIGURATION (from analysis.log)
 # =============================================================================
 
-SOURCE_ROUTES="/root/backup/kinematics/experiments/run_optimized_100k_maze_collect/data/routes.npz"
+SOURCE_ROUTES="${KIN_ROOT}/experiments/run_optimized_100k_maze_collect/data/routes.npz"
 EXP_NAME="run_optimized_100k_maze_collect_analysis"  # must match existing folder for --skip-pkd
 MODEL_CKPT="/root/logs/ppo/meta-rl-maze-easy-n10k-trial10-dense-gpu-opt/model_step_170196992.tar"
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 DEVICE="cuda:0"
 
 # =============================================================================
@@ -104,7 +108,7 @@ LOG_FILE="${LOGS_DIR}/analysis_extra.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 mkdir -p "${DATA_DIR}" "${FIGURES_DIR}" "${LOGS_DIR}"
 

@@ -52,15 +52,44 @@ def get_args():
     return args
 
 def load_model(args, device, obs_shape, num_actions):
-    print(f"Initializing Policy with arch={args.arch}, hidden_size={args.hidden_size}")
+    """
+    Load model supporting both GRU and Mamba recurrent types.
+    
+    Returns:
+        actor_critic: The loaded policy model
+        recurrent_state_size: Size of recurrent hidden state
+                              GRU: hidden_size
+                              Mamba: n_layers * hidden_size * (d_state + d_conv - 1)
+    """
+    recurrent_type = getattr(args, "recurrent_type", "gru")
+    print(f"Initializing Policy with arch={args.arch}, hidden_size={args.hidden_size}, recurrent_type={recurrent_type}")
+    
     if args.arch == "simple":
         actor_critic = SimplePolicy(obs_shape, num_actions)
     else:
+        # Build base_kwargs with recurrent type
+        base_kwargs = {
+            "recurrent": True,
+            "hidden_size": args.hidden_size,
+            "recurrent_type": recurrent_type,
+        }
+        # Add Mamba hyperparams (ignored by GRU)
+        if recurrent_type == "mamba":
+            base_kwargs.update({
+                "mamba_d_state": getattr(args, "mamba_d_state", 4),
+                "mamba_d_conv": getattr(args, "mamba_d_conv", 4),
+                "mamba_n_layers": getattr(args, "mamba_n_layers", 1),
+                "mamba_dt_min": getattr(args, "mamba_dt_min", 1e-3),
+                "mamba_dt_max": getattr(args, "mamba_dt_max", 1e-1),
+            })
+            print(f"  Mamba config: d_state={base_kwargs['mamba_d_state']}, "
+                  f"d_conv={base_kwargs['mamba_d_conv']}, n_layers={base_kwargs['mamba_n_layers']}")
+        
         actor_critic = Policy(
             obs_shape,
             num_actions,
             arch=args.arch,
-            base_kwargs={"recurrent": True, "hidden_size": args.hidden_size},
+            base_kwargs=base_kwargs,
         )
     actor_critic.to(device)
     
@@ -74,12 +103,17 @@ def load_model(args, device, obs_shape, num_actions):
         actor_critic.load_state_dict(checkpoint)
     
     actor_critic.eval()
-    return actor_critic
+    
+    # Get actual recurrent state size (critical for Mamba)
+    recurrent_state_size = getattr(actor_critic, "recurrent_hidden_state_size", args.hidden_size)
+    print(f"  recurrent_state_size={recurrent_state_size}")
+    
+    return actor_critic, recurrent_state_size
 
 
 def process_route_batch(model, obs_batch, actions_batch, route_indices, 
                         num_h0, warmup_periods, sample_periods, 
-                        hidden_size, device, ac_match_thresh, use_amp=True):
+                        recurrent_state_size, device, ac_match_thresh, use_amp=True):
     """
     Process a batch of routes with the same sequence length T in parallel.
     
@@ -87,6 +121,9 @@ def process_route_batch(model, obs_batch, actions_batch, route_indices,
         obs_batch: list of (T, C, H, W) numpy arrays
         actions_batch: list of (T,) numpy arrays
         route_indices: list of original route indices
+        recurrent_state_size: Size of recurrent hidden state (from model.recurrent_hidden_state_size)
+                              For GRU: hidden_size
+                              For Mamba: n_layers * hidden_size * (d_state + d_conv - 1)
         
     Returns:
         List of (route_idx, best_h_cycle, match_ratio, converged) tuples for valid cycles
@@ -106,8 +143,9 @@ def process_route_batch(model, obs_batch, actions_batch, route_indices,
     actions_stacked = np.stack(actions_batch, axis=0)  # (M, T)
     
     # Initialize h0 for all routes × h0 samples: (M*N, H)
+    # Use recurrent_state_size (works for both GRU and Mamba)
     # Reshape later to (M, N, H) for per-route analysis
-    h_current = torch.randn(B, hidden_size, device=device)
+    h_current = torch.randn(B, recurrent_state_size, device=device)
     
     # Pre-allocate masks
     masks = torch.ones(B, 1, device=device)
@@ -122,10 +160,15 @@ def process_route_batch(model, obs_batch, actions_batch, route_indices,
     
     amp_dtype = torch.float16 if device.type == 'cuda' else torch.float32
     
+    # Get output size (actor features dimension, typically hidden_size)
+    output_size = model.base.output_size if hasattr(model.base, 'output_size') else recurrent_state_size
+    
     with torch.no_grad():
-        # Storage for hidden states from last two periods
+        # Storage for hidden states and actor features from last two periods
         prev_period_h_list = []
         last_period_h_list = []
+        prev_period_x_list = []  # actor features for action computation
+        last_period_x_list = []
         
         # Process each period
         for period_idx in range(total_periods):
@@ -136,28 +179,37 @@ def process_route_batch(model, obs_batch, actions_batch, route_indices,
                 obs_t = obs_t.reshape(B, *obs_t.shape[2:])  # (M*N, C, H, W)
                 
                 # Forward pass with optional AMP
+                # model.base returns (value, actor_features, rnn_hxs)
+                # - actor_features (x): used for action dist, shape (B, output_size)
+                # - rnn_hxs (h_current): full recurrent state, shape (B, recurrent_state_size)
                 if use_amp and device.type == 'cuda':
                     with torch.amp.autocast(device_type='cuda', dtype=amp_dtype):
-                        _, h_current, _ = model.base(obs_t, h_current.float(), masks)
+                        _, x_features, h_current = model.base(obs_t, h_current.float(), masks)
                 else:
-                    _, h_current, _ = model.base(obs_t, h_current, masks)
+                    _, x_features, h_current = model.base(obs_t, h_current, masks)
                 
-                # Store hidden states for last two periods
+                # Store hidden states and actor features for last two periods
                 if period_idx == total_periods - 2:
                     prev_period_h_list.append(h_current.clone())
+                    prev_period_x_list.append(x_features.clone())
                 elif period_idx == total_periods - 1:
                     last_period_h_list.append(h_current.clone())
+                    last_period_x_list.append(x_features.clone())
         
-        # Stack: (T, M*N, H) -> reshape to (T, M, N, H)
-        prev_period_h = torch.stack(prev_period_h_list, dim=0).view(T, M, N, hidden_size)
-        last_period_h = torch.stack(last_period_h_list, dim=0).view(T, M, N, hidden_size)
+        # Stack hidden states: (T, M*N, H) -> reshape to (T, M, N, H)
+        prev_period_h = torch.stack(prev_period_h_list, dim=0).view(T, M, N, recurrent_state_size)
+        last_period_h = torch.stack(last_period_h_list, dim=0).view(T, M, N, recurrent_state_size)
+        
+        # Stack actor features: (T, M*N, output_size) -> reshape to (T, M, N, output_size)
+        last_period_x = torch.stack(last_period_x_list, dim=0).view(T, M, N, output_size)
         
         # Convergence diff per route per h0 sample: (M, N)
         diffs = torch.mean(torch.norm(last_period_h - prev_period_h, dim=3), dim=0).cpu().numpy()
         
-        # Compute actions: reshape last_period_h to (T*M*N, H)
-        last_h_flat = last_period_h.permute(1, 2, 0, 3).reshape(M * N * T, hidden_size)  # (M, N, T, H) -> (M*N*T, H)
-        dist = model.dist(last_h_flat.float())
+        # Compute actions using actor features (NOT raw recurrent state for Mamba)
+        # last_period_x: (T, M, N, output_size) -> (M*N*T, output_size)
+        last_x_flat = last_period_x.permute(1, 2, 0, 3).reshape(M * N * T, output_size)
+        dist = model.dist(last_x_flat.float())
         modes = dist.mode().view(M, N, T).cpu().numpy()  # (M, N, T)
         
         # Compare with targets: (M, T) -> broadcast to (M, N, T)
@@ -218,9 +270,32 @@ def main():
     local_parser.add_argument("--max_length", type=int, default=None, help="Maximum sequence length to include (default: no limit)")
     local_parser.add_argument("--seed", type=int, default=42, help="Random seed for reproducibility")
     
+    # Recurrent type: "gru" (default), "rnn", or "mamba"
+    local_parser.add_argument(
+        "--recurrent_type",
+        type=str,
+        default="gru",
+        choices=["gru", "rnn", "mamba"],
+        help="Type of recurrent core: 'gru', 'rnn', or 'mamba'",
+    )
+    # Mamba hyperparameters (only used when recurrent_type == "mamba")
+    local_parser.add_argument("--mamba_d_state", type=int, default=4, help="Mamba SSM state dimension")
+    local_parser.add_argument("--mamba_d_conv", type=int, default=4, help="Mamba depthwise conv kernel size")
+    local_parser.add_argument("--mamba_n_layers", type=int, default=1, help="Number of Mamba layers")
+    local_parser.add_argument("--mamba_dt_min", type=float, default=1e-3, help="Mamba dt_min")
+    local_parser.add_argument("--mamba_dt_max", type=float, default=1e-1, help="Mamba dt_max")
+    
     local_args, _ = local_parser.parse_known_args()
     args = get_args()
     args.model_ckpt = local_args.model_ckpt
+    
+    # Pass recurrent_type and mamba params to args
+    args.recurrent_type = local_args.recurrent_type
+    args.mamba_d_state = local_args.mamba_d_state
+    args.mamba_d_conv = local_args.mamba_d_conv
+    args.mamba_n_layers = local_args.mamba_n_layers
+    args.mamba_dt_min = local_args.mamba_dt_min
+    args.mamba_dt_max = local_args.mamba_dt_max
     
     # Set seeds for reproducibility
     if local_args.seed is not None:
@@ -294,8 +369,7 @@ def main():
     obs_shape = sample_obs.shape[1:]
     num_actions = 15 
     
-    model = load_model(args, device, obs_shape, num_actions)
-    hidden_size = args.hidden_size
+    model, recurrent_state_size = load_model(args, device, obs_shape, num_actions)
     
     # Statistics tracking
     cycles_hidden = []
@@ -383,7 +457,7 @@ def main():
                     num_h0=local_args.num_h0,
                     warmup_periods=local_args.warmup_periods,
                     sample_periods=local_args.sample_periods,
-                    hidden_size=hidden_size,
+                    recurrent_state_size=recurrent_state_size,
                     device=device,
                     ac_match_thresh=local_args.ac_match_thresh,
                     use_amp=use_amp,
@@ -484,6 +558,12 @@ def main():
             routes_processed=stats["routes_processed"],
             routes_with_cycles=stats["routes_with_cycles"],
             candidates_passed_rate=stats["candidates_passed_thresh"]/max(1,stats["total_candidates_tested"]),
+            recurrent_type=local_args.recurrent_type,
+            recurrent_state_size=recurrent_state_size,
+            hidden_size=args.hidden_size,
+            mamba_d_state=local_args.mamba_d_state if local_args.recurrent_type == "mamba" else None,
+            mamba_d_conv=local_args.mamba_d_conv if local_args.recurrent_type == "mamba" else None,
+            mamba_n_layers=local_args.mamba_n_layers if local_args.recurrent_type == "mamba" else None,
         ),
     )
     print(f"Saved to {local_args.out_npz}")

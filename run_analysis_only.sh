@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Behavior-Neural Alignment Pipeline (Analysis Only)
 # Skips collection, uses existing routes data
@@ -15,13 +19,13 @@ set -e  # Exit on error
 EXP_NAME="run_easy_2e5_analysis_rerun"
 
 # Source routes data (from a previous collection run)
-SOURCE_ROUTES="/root/backup/kinematics/experiments/run_easy_2e5/data/routes.npz"
+SOURCE_ROUTES="${KIN_ROOT}/experiments/run_easy_2e5/data/routes.npz"
 
 # Model checkpoint (same as used for collection)
 MODEL_CKPT="/root/logs/ppo/meta-rl-maze-dense-long-n1280meta-40gpu1/model.tar"
 
 # Base output directory
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # =============================================================================
 # PKD CYCLE SAMPLER PARAMETERS (modify these for different runs)
@@ -59,7 +63,7 @@ LOG_FILE="${LOGS_DIR}/pipeline.log"
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
 
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 # Create output directories
 mkdir -p "${DATA_DIR}" "${FIGURES_DIR}" "${LOGS_DIR}"

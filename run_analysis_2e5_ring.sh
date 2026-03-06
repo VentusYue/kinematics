@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Behavior-Neural Alignment Analysis Pipeline (Ring Topology)
 #
@@ -43,10 +47,10 @@ done
 # CONFIGURATION
 # =============================================================================
 
-SOURCE_ROUTES="${SOURCE_ROUTES:-/root/backup/kinematics/experiments/run_random_seeds_2e5/data/routes.npz}"
+SOURCE_ROUTES="${SOURCE_ROUTES:-${KIN_ROOT}/experiments/run_random_seeds_2e5/data/routes.npz}"
 EXP_NAME="${EXP_NAME:-run_random_seeds_2e5_analysis_cca_ac80_debug_ring}"
 MODEL_CKPT="${MODEL_CKPT:-/root/logs/ppo/meta-rl-maze-dense-long-n1280meta-40gpu1/model.tar}"
-BASE_OUT_DIR="${BASE_OUT_DIR:-/root/backup/kinematics/experiments}"
+BASE_OUT_DIR="${BASE_OUT_DIR:-${KIN_ROOT}/experiments}"
 DEVICE="${DEVICE:-cuda:0}"
 CCA_SCRIPT="analysis/cca_alignment_ring.py"
 
@@ -83,7 +87,7 @@ LOG_FILE="${LOGS_DIR}/analysis_ring.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 mkdir -p "${DATA_DIR}" "${FIGURES_DIR}" "${LOGS_DIR}"
 

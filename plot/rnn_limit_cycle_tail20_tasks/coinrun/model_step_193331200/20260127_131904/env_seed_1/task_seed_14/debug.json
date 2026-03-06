@@ -1,0 +1,134 @@
+{
+  "script": "plot_rnn_limit_cycle_tail20_debug.py",
+  "ckpt_path": "/root/logs/ppo/meta-rl-coinrun-rnn-easy-step1024-n1k-trial10-gpu1-lr2e4/model_step_193331200.tar",
+  "ckpt_stem": "model_step_193331200",
+  "env_name": "coinrun",
+  "env_seed": 1,
+  "task_seed": 14,
+  "target_trial": 9,
+  "target_steps": 19,
+  "meta_trials_per_task": 10,
+  "meta_attach_task_id": false,
+  "selection": {
+    "seed_start": 14,
+    "seed_end": 15,
+    "seed_mode": "sequential",
+    "max_tasks_to_try": 1,
+    "min_trial_steps": 400
+  },
+  "cycle": {
+    "is_cycle": false,
+    "start_idx": null,
+    "period": 5,
+    "min_dist": 11.329286575317383,
+    "step_scale": 5.29201602935791,
+    "score": 2.1408262016719526
+  },
+  "plot": {
+    "plot_tail_frac": 0.2,
+    "plot_tail_steps": 0,
+    "plot_start": 15,
+    "plot_len": 4,
+    "pca_fit_on": "tail",
+    "pca_dim_requested": 2,
+    "pca_dim_used": 2,
+    "mode": "pca",
+    "pca_evr": [
+      0.7351732850074768,
+      0.17981502413749695
+    ]
+  },
+  "stats": {
+    "hidden_full": {
+      "shape": [
+        19,
+        256
+      ],
+      "std_mean": 0.3688642382621765,
+      "step_norm": {
+        "n": 18,
+        "mean": 6.292904376983643,
+        "std": 2.8878173828125,
+        "min": 1.4145146608352661,
+        "p01": 1.6524108564853668,
+        "p10": 3.285526156425476,
+        "p50": 5.688704490661621,
+        "p90": 10.251120281219482,
+        "p99": 11.384181823730467,
+        "max": 11.604452133178711
+      }
+    },
+    "hidden_plot": {
+      "shape": [
+        4,
+        256
+      ],
+      "std_mean": 0.04742724448442459,
+      "step_norm": {
+        "n": 3,
+        "mean": 4.40575647354126,
+        "std": 1.6241254806518555,
+        "min": 2.813904047012329,
+        "p01": 2.83298086643219,
+        "p10": 3.0046722412109377,
+        "p50": 3.767745018005371,
+        "p90": 6.062046241760254,
+        "p99": 6.578264017105102,
+        "max": 6.635621547698975
+      }
+    },
+    "actions_full": {
+      "n": 19,
+      "unique": 6,
+      "hist": {
+        "5": 1,
+        "6": 4,
+        "7": 7,
+        "8": 2,
+        "9": 3,
+        "14": 2
+      }
+    }
+  },
+  "outputs": {
+    "png": "/root/backup/kinematics/plot/rnn_limit_cycle_tail20_tasks/coinrun/model_step_193331200/20260127_131904/env_seed_1/task_seed_14/tail20_coinrun_rnn_seed14_envseed1_trial9_cyc0_per5_score2.141.png",
+    "debug_json": "/root/backup/kinematics/plot/rnn_limit_cycle_tail20_tasks/coinrun/model_step_193331200/20260127_131904/env_seed_1/task_seed_14/debug.json",
+    "debug_npz": "/root/backup/kinematics/plot/rnn_limit_cycle_tail20_tasks/coinrun/model_step_193331200/20260127_131904/env_seed_1/task_seed_14/debug.npz"
+  },
+  "args": {
+    "ckpt_path": "/root/logs/ppo/meta-rl-coinrun-rnn-easy-step1024-n1k-trial10-gpu1-lr2e4/model_step_193331200.tar",
+    "env_name": "coinrun",
+    "device": "cpu",
+    "env_seed": 1,
+    "meta_trials_per_task": 10,
+    "meta_attach_task_id": false,
+    "target_trial": -1,
+    "seed_start": 14,
+    "seed_end": 15,
+    "max_tasks_to_try": 1,
+    "seed_mode": "sequential",
+    "seed_rng_seed": 0,
+    "progress": 0,
+    "max_env_steps": 20000,
+    "deterministic": true,
+    "min_trial_steps": 400,
+    "min_period": 5,
+    "max_period": 400,
+    "close_factor": 0.75,
+    "tail_steps": 300,
+    "min_tail_step_scale": 0.001,
+    "min_tail_std": 0.001,
+    "plot_tail_frac": 0.2,
+    "plot_tail_steps": 0,
+    "pca_dim": 2,
+    "pca_fit_on": "tail",
+    "alpha": 0.18,
+    "lw": 1.0,
+    "dpi": 300,
+    "out_dir": "/root/backup/kinematics/plot/rnn_limit_cycle_tail20_tasks/coinrun/model_step_193331200/20260127_131904/env_seed_1/task_seed_14",
+    "save_debug": 1,
+    "debug_json": "debug.json",
+    "debug_npz": "debug.npz",
+    "save_full_hidden": 0
+  }
+}

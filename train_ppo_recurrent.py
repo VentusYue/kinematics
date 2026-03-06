@@ -92,11 +92,17 @@ def build_recurrent_policy(args, envs, device):
         # Preserve the existing simple, non-recurrent architecture.
         actor_critic = SimplePolicy(obs_shape, num_actions)
     else:
+        # Default stays GRU; users can opt into vanilla RNN via --recurrent_type=rnn.
+        recurrent_type = getattr(args, "recurrent_type", "gru")
         actor_critic = Policy(
             obs_shape,
             num_actions,
             arch=args.arch,
-            base_kwargs={"recurrent": True, "hidden_size": args.hidden_size},
+            base_kwargs={
+                "recurrent": True,
+                "hidden_size": args.hidden_size,
+                "recurrent_type": recurrent_type,
+            },
         )
 
     actor_critic.to(device)

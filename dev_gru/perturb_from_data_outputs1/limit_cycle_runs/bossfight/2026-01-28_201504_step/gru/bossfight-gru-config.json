@@ -1,0 +1,21 @@
+{
+  "env_name": "bossfight",
+  "arch_name": "gru",
+  "base_color": "#2E86AB",
+  "ckpt_path": "/root/logs/ppo/meta-rl-bossfight-gru-easy-step1024-n1k-trial10-gpu1-lr2e4/model_step_165937152.tar",
+  "T_total": 3000,
+  "loops": 10,
+  "laps": [
+    3,
+    8
+  ],
+  "n_variants": 3,
+  "sigma_mult": 2.0,
+  "seeds": [
+    408,
+    385,
+    43,
+    233,
+    84
+  ]
+}

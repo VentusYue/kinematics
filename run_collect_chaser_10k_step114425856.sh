@@ -1,8 +1,12 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Route Collection (Optimized with Filtering) - Chaser
 #
-# Based on: /root/backup/kinematics/run_collect.sh
+# Based on: ${KIN_ROOT}/run_collect.sh
 # Updated for:
 # - Env: chaser
 # - Checkpoint: model_step_114425856.tar
@@ -17,7 +21,7 @@ set -e
 
 EXP_NAME="run_random_seeds_chaser_10k_step114425856"
 MODEL_CKPT="/root/logs/ppo/meta-rl-chaser-easy-step1024-n1k-trial10-gpu1=lr2e4/saved/model_step_114425856.tar"
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # =============================================================================
 # COLLECTION PARAMETERS
@@ -59,7 +63,7 @@ LOG_FILE="${LOGS_DIR}/collection.log"
 
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 mkdir -p "${DATA_DIR}" "${LOGS_DIR}"
 

@@ -1,0 +1,63 @@
+{
+  "env_name": "maze",
+  "max_steps_per_seed": 1000,
+  "num_seeds_screened": 20,
+  "seeds_with_cycles": 19,
+  "episode_length": {
+    "min": 1,
+    "max": 43,
+    "mean": 6.597074468085107,
+    "std": 8.503277963357077,
+    "median": 3.0,
+    "p10": 1.0,
+    "p90": 22.0,
+    "total_episodes": 3008
+  },
+  "loops_per_seed": {
+    "min": 23,
+    "max": 1000,
+    "mean": 150.4
+  },
+  "combined_score": {
+    "min": 0.3570910567045212,
+    "max": Infinity,
+    "mean": Infinity
+  },
+  "top_5_seeds": [
+    {
+      "seed": 16,
+      "num_loops": 83,
+      "episode_len_mean": 12.0,
+      "combined_score": 0.3570910567045212,
+      "is_cycle": true
+    },
+    {
+      "seed": 3,
+      "num_loops": 62,
+      "episode_len_mean": 16.0,
+      "combined_score": 0.44257619306445123,
+      "is_cycle": true
+    },
+    {
+      "seed": 15,
+      "num_loops": 76,
+      "episode_len_mean": 13.0,
+      "combined_score": 0.499748183786869,
+      "is_cycle": true
+    },
+    {
+      "seed": 9,
+      "num_loops": 55,
+      "episode_len_mean": 18.0,
+      "combined_score": 0.5824171748012305,
+      "is_cycle": true
+    },
+    {
+      "seed": 13,
+      "num_loops": 47,
+      "episode_len_mean": 21.0,
+      "combined_score": 0.5887295756489038,
+      "is_cycle": true
+    }
+  ]
+}

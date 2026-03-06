@@ -1,0 +1,542 @@
+[
+  {
+    "level_seed": 1,
+    "total_steps": 1000,
+    "num_loops": 15,
+    "loop_lengths": [
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63
+    ],
+    "episode_len_min": 63,
+    "episode_len_max": 63,
+    "episode_len_mean": 63.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.10019014030694962,
+    "shape_score": 5.617461931705475,
+    "consistency_score": 0.0,
+    "combined_score": 1.785428719818592,
+    "periodicity_score": 1.7947165036873325e-07,
+    "detected_period": 252,
+    "is_cycle": true,
+    "pca_var_ratio": [
+      0.40474486351013184,
+      0.1293521672487259,
+      0.0722857117652893
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_1_data.npz"
+  },
+  {
+    "level_seed": 3,
+    "total_steps": 1000,
+    "num_loops": 8,
+    "loop_lengths": [
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113
+    ],
+    "episode_len_min": 113,
+    "episode_len_max": 113,
+    "episode_len_mean": 113.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.17205429077148438,
+    "shape_score": 10.710099625587464,
+    "consistency_score": 0.0,
+    "combined_score": 3.3850841784477237,
+    "periodicity_score": 1.9101603169381115e-07,
+    "detected_period": 226,
+    "is_cycle": true,
+    "pca_var_ratio": [
+      0.2643565535545349,
+      0.15725958347320557,
+      0.07582955062389374
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_3_data.npz"
+  },
+  {
+    "level_seed": 11,
+    "total_steps": 1000,
+    "num_loops": 5,
+    "loop_lengths": [
+      186,
+      186,
+      186,
+      186,
+      186
+    ],
+    "episode_len_min": 186,
+    "episode_len_max": 186,
+    "episode_len_mean": 186.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.037072889506816864,
+    "shape_score": 15.068370890617372,
+    "consistency_score": 0.0,
+    "combined_score": 4.5575841566920285,
+    "periodicity_score": 1.8319413734005169e-07,
+    "detected_period": 186,
+    "is_cycle": true,
+    "pca_var_ratio": [
+      0.3083150088787079,
+      0.10514259338378906,
+      0.08032578229904175
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_11_data.npz"
+  },
+  {
+    "level_seed": 18,
+    "total_steps": 1000,
+    "num_loops": 4,
+    "loop_lengths": [
+      215,
+      215,
+      215,
+      215
+    ],
+    "episode_len_min": 215,
+    "episode_len_max": 215,
+    "episode_len_mean": 215.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.0667695701122284,
+    "shape_score": 17.607599210739135,
+    "consistency_score": 0.0,
+    "combined_score": 5.349049333333968,
+    "periodicity_score": 1.8471353137484023e-07,
+    "detected_period": 215,
+    "is_cycle": true,
+    "pca_var_ratio": [
+      0.3448220491409302,
+      0.14014747738838196,
+      0.08196000754833221
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_18_data.npz"
+  },
+  {
+    "level_seed": 8,
+    "total_steps": 1000,
+    "num_loops": 3,
+    "loop_lengths": [
+      262,
+      262,
+      262
+    ],
+    "episode_len_min": 262,
+    "episode_len_max": 262,
+    "episode_len_mean": 262.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.03899850323796272,
+    "shape_score": 23.075937068462373,
+    "consistency_score": 0.0,
+    "combined_score": 6.961779623776675,
+    "periodicity_score": 0.0,
+    "detected_period": 262,
+    "is_cycle": true,
+    "pca_var_ratio": [
+      0.31758663058280945,
+      0.1221049502491951,
+      0.08495084196329117
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_8_data.npz"
+  },
+  {
+    "level_seed": 10,
+    "total_steps": 1000,
+    "num_loops": 2,
+    "loop_lengths": [
+      308,
+      402
+    ],
+    "episode_len_min": 308,
+    "episode_len_max": 402,
+    "episode_len_mean": 355.0,
+    "episode_len_std": 47.0,
+    "overlap_score": 0.22983571887016296,
+    "shape_score": 26.168993043899537,
+    "consistency_score": 0.1323943661971831,
+    "combined_score": 18.146730815138618,
+    "periodicity_score": 1.4557198966402558,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.36594468355178833,
+      0.11455346643924713,
+      0.05746297165751457
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_10_data.npz"
+  },
+  {
+    "level_seed": 16,
+    "total_steps": 1000,
+    "num_loops": 2,
+    "loop_lengths": [
+      335,
+      335
+    ],
+    "episode_len_min": 335,
+    "episode_len_max": 335,
+    "episode_len_mean": 335.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.05689176917076111,
+    "shape_score": 27.170407485961917,
+    "consistency_score": 0.0,
+    "combined_score": 18.208014014959335,
+    "periodicity_score": 1.4660315298321298,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.3340105712413788,
+      0.11648925393819809,
+      0.0701824426651001
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_16_data.npz"
+  },
+  {
+    "level_seed": 6,
+    "total_steps": 1000,
+    "num_loops": 3,
+    "loop_lengths": [
+      333,
+      333,
+      333
+    ],
+    "episode_len_min": 333,
+    "episode_len_max": 333,
+    "episode_len_mean": 333.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.015841344371438026,
+    "shape_score": 27.425594985485077,
+    "consistency_score": 0.0,
+    "combined_score": 18.24351984001696,
+    "periodicity_score": 1.4788910418188503,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.3705253601074219,
+      0.11645343154668808,
+      0.06978688389062881
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_6_data.npz"
+  },
+  {
+    "level_seed": 13,
+    "total_steps": 1000,
+    "num_loops": 2,
+    "loop_lengths": [
+      343,
+      343
+    ],
+    "episode_len_min": 343,
+    "episode_len_max": 343,
+    "episode_len_mean": 343.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.018292533233761787,
+    "shape_score": 29.420087134838106,
+    "consistency_score": 0.0,
+    "combined_score": 18.844318673685194,
+    "periodicity_score": 1.4105620647541959,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.2521989047527313,
+      0.09080370515584946,
+      0.06371598690748215
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_13_data.npz"
+  },
+  {
+    "level_seed": 9,
+    "total_steps": 1000,
+    "num_loops": 2,
+    "loop_lengths": [
+      368,
+      368
+    ],
+    "episode_len_min": 368,
+    "episode_len_max": 368,
+    "episode_len_mean": 368.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.033875878900289536,
+    "shape_score": 31.556921911239627,
+    "consistency_score": 0.0,
+    "combined_score": 19.500952452272177,
+    "periodicity_score": 1.5169043965264248,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.3362352252006531,
+      0.11710498481988907,
+      0.07187496870756149
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_9_data.npz"
+  },
+  {
+    "level_seed": 19,
+    "total_steps": 1000,
+    "num_loops": 2,
+    "loop_lengths": [
+      412,
+      411
+    ],
+    "episode_len_min": 411,
+    "episode_len_max": 412,
+    "episode_len_mean": 411.5,
+    "episode_len_std": 0.5,
+    "overlap_score": 0.019195374101400375,
+    "shape_score": 36.376333475112915,
+    "consistency_score": 0.001215066828675577,
+    "combined_score": 20.93270295004961,
+    "periodicity_score": 0.7522341724123454,
+    "detected_period": 286,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.3382912278175354,
+      0.10803399235010147,
+      0.06705829501152039
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_19_data.npz"
+  },
+  {
+    "level_seed": 2,
+    "total_steps": 1000,
+    "num_loops": 2,
+    "loop_lengths": [
+      444,
+      444
+    ],
+    "episode_len_min": 444,
+    "episode_len_max": 444,
+    "episode_len_mean": 444.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.02202976867556572,
+    "shape_score": 37.73463063240052,
+    "consistency_score": 0.0,
+    "combined_score": 21.34241895839572,
+    "periodicity_score": 1.3527556351481271,
+    "detected_period": 296,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.2991145849227905,
+      0.11919109523296356,
+      0.0724446251988411
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_2_data.npz"
+  },
+  {
+    "level_seed": 14,
+    "total_steps": 1000,
+    "num_loops": 2,
+    "loop_lengths": [
+      465,
+      465
+    ],
+    "episode_len_min": 465,
+    "episode_len_max": 465,
+    "episode_len_mean": 465.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.007713004015386105,
+    "shape_score": 40.544456934928895,
+    "consistency_score": 0.0,
+    "combined_score": 22.171050084494055,
+    "periodicity_score": 1.385989178034646,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.2815975248813629,
+      0.14439460635185242,
+      0.06769746541976929
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_14_data.npz"
+  },
+  {
+    "level_seed": 0,
+    "total_steps": 1000,
+    "num_loops": 2,
+    "loop_lengths": [
+      488,
+      488
+    ],
+    "episode_len_min": 488,
+    "episode_len_max": 488,
+    "episode_len_mean": 488.0,
+    "episode_len_std": 0.0,
+    "overlap_score": 0.00547506008297205,
+    "shape_score": 41.93869791030884,
+    "consistency_score": 0.0,
+    "combined_score": 22.587084433175626,
+    "periodicity_score": 1.3258038088081094,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.3105727732181549,
+      0.12455187737941742,
+      0.06746841967105865
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_0_data.npz"
+  },
+  {
+    "level_seed": 4,
+    "total_steps": 1000,
+    "num_loops": 1,
+    "loop_lengths": [
+      684
+    ],
+    "episode_len_min": 684,
+    "episode_len_max": 684,
+    "episode_len_mean": 684.0,
+    "episode_len_std": 0.0,
+    "overlap_score": Infinity,
+    "shape_score": 56.78172372579575,
+    "consistency_score": Infinity,
+    "combined_score": Infinity,
+    "periodicity_score": 1.3127704456266376,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.3626830577850342,
+      0.12716257572174072,
+      0.057693302631378174
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_4_data.npz"
+  },
+  {
+    "level_seed": 5,
+    "total_steps": 1000,
+    "num_loops": 1,
+    "loop_lengths": [
+      666
+    ],
+    "episode_len_min": 666,
+    "episode_len_max": 666,
+    "episode_len_mean": 666.0,
+    "episode_len_std": 0.0,
+    "overlap_score": Infinity,
+    "shape_score": 57.5818673491478,
+    "consistency_score": Infinity,
+    "combined_score": Infinity,
+    "periodicity_score": 1.2984923194292142,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.2638922929763794,
+      0.09325598180294037,
+      0.07703141123056412
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_5_data.npz"
+  },
+  {
+    "level_seed": 7,
+    "total_steps": 1000,
+    "num_loops": 1,
+    "loop_lengths": [
+      554
+    ],
+    "episode_len_min": 554,
+    "episode_len_max": 554,
+    "episode_len_mean": 554.0,
+    "episode_len_std": 0.0,
+    "overlap_score": Infinity,
+    "shape_score": 46.75163041353226,
+    "consistency_score": Infinity,
+    "combined_score": Infinity,
+    "periodicity_score": 1.181168211639713,
+    "detected_period": 210,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.292808473110199,
+      0.13865797221660614,
+      0.04752412810921669
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_7_data.npz"
+  },
+  {
+    "level_seed": 12,
+    "total_steps": 1000,
+    "num_loops": 0,
+    "loop_lengths": [
+      1000
+    ],
+    "episode_len_min": 1000,
+    "episode_len_max": 1000,
+    "episode_len_mean": 1000.0,
+    "episode_len_std": 0.0,
+    "overlap_score": Infinity,
+    "shape_score": Infinity,
+    "consistency_score": Infinity,
+    "combined_score": Infinity,
+    "periodicity_score": 1.2337960334691536,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.2758064270019531,
+      0.11582004278898239,
+      0.062949538230896
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_12_data.npz"
+  },
+  {
+    "level_seed": 15,
+    "total_steps": 1000,
+    "num_loops": 1,
+    "loop_lengths": [
+      669
+    ],
+    "episode_len_min": 669,
+    "episode_len_max": 669,
+    "episode_len_mean": 669.0,
+    "episode_len_std": 0.0,
+    "overlap_score": Infinity,
+    "shape_score": 55.66398166418076,
+    "consistency_score": Infinity,
+    "combined_score": Infinity,
+    "periodicity_score": 1.3124768822244526,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.35036730766296387,
+      0.08053021132946014,
+      0.05782501399517059
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_15_data.npz"
+  },
+  {
+    "level_seed": 17,
+    "total_steps": 1000,
+    "num_loops": 1,
+    "loop_lengths": [
+      697
+    ],
+    "episode_len_min": 697,
+    "episode_len_max": 697,
+    "episode_len_mean": 697.0,
+    "episode_len_std": 0.0,
+    "overlap_score": Infinity,
+    "shape_score": 60.84485197067261,
+    "consistency_score": Infinity,
+    "combined_score": Infinity,
+    "periodicity_score": 1.3999921924252634,
+    "detected_period": 5,
+    "is_cycle": false,
+    "pca_var_ratio": [
+      0.2803061604499817,
+      0.11075691133737564,
+      0.06269816309213638
+    ],
+    "data_path": "/root/backup/kinematics/dev_rnn/limit_cycle_results/bossfight/trajectories/seed_17_data.npz"
+  }
+]

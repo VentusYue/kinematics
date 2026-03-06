@@ -1,4 +1,8 @@
 #!/bin/bash
+
+# Configurable kinematics root (override via env)
+KIN_ROOT="${KIN_ROOT:-/root/kinematics-refactor/kinematics}"
+
 # =============================================================================
 # Meta-RL Behavior-Neural Alignment Pipeline
 # Runs: collect_meta_routes -> pkd_cycle_sampler -> cca_alignment
@@ -17,7 +21,7 @@ EXP_NAME="run_easy_2e5"
 MODEL_CKPT="/root/logs/ppo/meta-rl-maze-dense-long-n1280meta-40gpu1/model.tar"
 
 # Base output directory (all experiment outputs go under here)
-BASE_OUT_DIR="/root/backup/kinematics/experiments"
+BASE_OUT_DIR="${KIN_ROOT}/experiments"
 
 # =============================================================================
 # COLLECTION PARAMETERS
@@ -72,7 +76,7 @@ LOG_FILE="${LOGS_DIR}/pipeline.log"
 . /root/miniconda3/etc/profile.d/conda.sh
 conda activate ede
 
-cd /root/backup/kinematics
+cd ${KIN_ROOT}
 
 # Create output directories
 mkdir -p "${DATA_DIR}" "${FIGURES_DIR}" "${LOGS_DIR}"
@@ -132,7 +136,7 @@ python eval/collect_meta_routes.py \
     --max_steps=${MAX_STEPS} \
     --max_ep_len=${MAX_EP_LEN} \
     --distribution_mode=${DISTRIBUTION_MODE} \
-    --prefer_success=1 \
+    --require_success=1 \
     --xy_fail_policy="drop_task" \
     --xy_fail_threshold=0.0
 
